@@ -75,32 +75,64 @@ function search(value){
  document.querySelectorAll("[data-play-ayah]").forEach(b=>b.onclick=()=>playAyahKey(b.dataset.playAyah));
 }
 async function fetchAudioChapter(sura,reciter){
- let result=[],page=1,total=1;
- do{const r=await fetch("https://api.quran.com/api/v4/recitations/"+reciter+"/by_chapter/"+sura+"?per_page=50&page="+page);if(!r.ok)throw Error("audio");const d=await r.json();result=result.concat(d.audio_files||[]);total=d.pagination?.total_pages||1;page++}while(page<=total&&page<=10);
- return result.map(x=>({key:x.verse_key,url:x.url.startsWith("http")?x.url:"https://verses.quran.foundation/"+x.url}));
+ const storageKey="qurani-audio-index:"+reciter+":"+sura;
+ try{
+  let result=[],page=1,total=1;
+  do{const r=await fetch("https://api.quran.com/api/v4/recitations/"+reciter+"/by_chapter/"+sura+"?per_page=50&page="+page);if(!r.ok)throw Error("audio");const d=await r.json();result=result.concat(d.audio_files||[]);total=d.pagination?.total_pages||1;page++}while(page<=total&&page<=10);
+  const files=result.map(x=>({key:x.verse_key,url:x.url.startsWith("http")?x.url:"https://verses.quran.foundation/"+x.url}));
+  if(files.length)localStorage.setItem(storageKey,JSON.stringify(files));
+  return files;
+ }catch(e){const saved=readJSON(storageKey,null);if(saved&&saved.length)return saved;throw e}
 }
 async function loadAudio(key){
  const [sura]=key.split(":");const reciter=$("reciterSelect").value;
  $("audioStatus").textContent="جارٍ تجهيز التلاوة…";$("audioDock").hidden=false;
  audioFiles=await fetchAudioChapter(sura,reciter);audioIndex=Math.max(0,audioFiles.findIndex(x=>x.key===key));playCurrentAudio();
 }
-function playCurrentAudio(){
+let currentAudioObjectUrl=null;
+async function playCurrentAudio(){
  const item=audioFiles[audioIndex];if(!item)return;
- $("quranAudio").src=item.url;$("audioTitle").textContent=NAMES[Number(item.key.split(":")[0])-1];$("audioStatus").textContent="الآية "+item.key.split(":")[1];
- $("quranAudio").play().then(()=>$("audioPlay").textContent="Ⅱ").catch(()=>{$("audioStatus").textContent="اضغط تشغيل لبدء التلاوة";$("audioPlay").textContent="▶"});
+ $("audioTitle").textContent=NAMES[Number(item.key.split(":")[0])-1];$("audioStatus").textContent="الآية "+item.key.split(":")[1];
+ try{
+  let source=item.url;
+  if("caches"in window){const cache=await caches.open("qurani-audio-v1");const hit=await cache.match(item.url);if(hit){if(currentAudioObjectUrl)URL.revokeObjectURL(currentAudioObjectUrl);currentAudioObjectUrl=URL.createObjectURL(await hit.blob());source=currentAudioObjectUrl}}
+  $("quranAudio").src=source;
+  $("quranAudio").play().then(()=>$("audioPlay").textContent="Ⅱ").catch(()=>{$("audioStatus").textContent="اضغط تشغيل لبدء التلاوة";$("audioPlay").textContent="▶"});
+ }catch(e){$("audioStatus").textContent="تعذر تشغيل هذا الملف حالياً"}
+}
+async function downloadCurrentChapter(){
+ if(!audioFiles.length){$("audioStatus").textContent="ابدأ تشغيل السورة أولاً";return}
+ if(!("caches"in window)){alert("التخزين دون إنترنت غير مدعوم في هذا المتصفح.");return}
+ if(!confirm("تنزيل "+audioFiles.length+" ملفاً صوتياً لهذه السورة؟ قد يستهلك مساحة من جهازك."))return;
+ const cache=await caches.open("qurani-audio-v1");let saved=0;$("audioDownload").disabled=true;
+ try{
+  for(let n=0;n<audioFiles.length;n++){
+   const item=audioFiles[n];if(await cache.match(item.url)){saved++;continue}
+   const response=await fetch(item.url);if(!response.ok)throw Error("download");
+   await cache.put(item.url,response.clone());saved++;
+   $("audioStatus").textContent="تم تنزيل "+saved+" من "+audioFiles.length;
+  }
+  $("audioStatus").textContent="تم حفظ السورة للاستماع دون إنترنت";
+ }catch(e){$("audioStatus").textContent="تم حفظ "+saved+" ملفاً؛ تعذر إكمال التنزيل"}
+ finally{$("audioDownload").disabled=false}
 }
 function playAyahKey(key){showTab("reader");loadAudio(key).catch(()=>alert("تعذر تحميل التلاوة حالياً. تحقق من اتصال الإنترنت."))}
 async function loadTafsirResources(){
  try{const r=await fetch("https://api.quran.com/api/v4/resources/tafsirs?language=ar");if(!r.ok)throw Error();const d=await r.json();tafsirResources=d.tafsirs||[]}catch(e){tafsirResources=[]}
 }
 async function openTafsir(key){
- $("tafsirModal").hidden=false;$("tafsirTitle").textContent="تفسير الآية "+key;$("tafsirBody").textContent="جارٍ تحميل التفسير…";
+ $("tafsirModal").hidden=false;$("tafsirTitle").textContent="تفسير الآية "+key;
+ const cacheKey="qurani-tafsir:"+key;const saved=readJSON(cacheKey,null);
+ if(saved&&saved.text){$("tafsirBody").textContent=saved.name+"\\n\\n"+saved.text+"\\n\\n(نسخة محفوظة على جهازك)";return}
+ $("tafsirBody").textContent="جارٍ تحميل التفسير…";
  try{
   if(!tafsirResources.length)await loadTafsirResources();if(!tafsirResources.length)throw Error();
   const resource=tafsirResources[0];const r=await fetch("https://api.quran.com/api/v4/tafsirs/"+resource.id+"/by_ayah/"+key+"?language=ar");if(!r.ok)throw Error();
   const d=await r.json();const raw=(d.tafsir&&d.tafsir.text)||"لا يتوفر تفسير لهذه الآية.";
-  const parsed=new DOMParser().parseFromString(raw,"text/html");$("tafsirBody").textContent=resource.name+"\n\n"+parsed.body.textContent.trim();
- }catch(e){$("tafsirBody").textContent="تعذر تحميل التفسير حالياً. حاول مرة أخرى عند توفر الاتصال."}
+  const parsed=new DOMParser().parseFromString(raw,"text/html");const clean=parsed.body.textContent.trim();
+  localStorage.setItem(cacheKey,JSON.stringify({name:resource.name,text:clean}));
+  $("tafsirBody").textContent=resource.name+"\\n\\n"+clean;
+ }catch(e){$("tafsirBody").textContent="لا يوجد تفسير محفوظ لهذه الآية، والاتصال غير متاح حالياً."}
 }
 function setFont(delta){fontSize=Math.max(18,Math.min(38,fontSize+delta));document.documentElement.style.setProperty("--reader-font",fontSize+"px")}
 function sharePage(){const url=location.origin+location.pathname+"?page="+pageNo;if(navigator.share)navigator.share({title:"قرآني - صفحة "+pageNo,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert("تم نسخ الرابط")).catch(()=>prompt("انسخ الرابط",url));else prompt("انسخ الرابط",url)}
@@ -119,7 +151,7 @@ function init(){
  $("audioNext").onclick=()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}};
  $("audioPrev").onclick=()=>{if(audioIndex>0){audioIndex--;playCurrentAudio()}};
  $("quranAudio").addEventListener("ended",()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}else $("audioPlay").textContent="▶"});
- $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};
+ $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};\n $("audioDownload").onclick=()=>downloadCurrentChapter();
  $("reciterSelect").onchange=()=>{const key=audioFiles[audioIndex]?.key||pages[pageNo-1].start.sura+":"+pages[pageNo-1].start.aya;loadAudio(key).catch(()=>alert("تعذر تغيير القارئ حالياً."))};
  $("closeTafsir").onclick=()=>$("tafsirModal").hidden=true;$("tafsirModal").addEventListener("click",e=>{if(e.target===$("tafsirModal"))$("tafsirModal").hidden=true});
  $("fontUp").onclick=()=>setFont(2);$("fontDown").onclick=()=>setFont(-2);
