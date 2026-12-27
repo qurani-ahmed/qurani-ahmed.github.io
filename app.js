@@ -15,7 +15,20 @@ async function load(){
  pages=starts.map((st,i)=>{const next=starts[i+1];return {no:i+1,start:st,verses:all.filter(v=>(v.s>st.sura||(v.s===st.sura&&v.n>=st.aya))&&(!next||v.s<next.sura||(v.s===next.sura&&v.n<next.aya))) }});
 }
 function listSurahs(){ $("surahList").innerHTML=surahs.map(s=>'<button class="surah" data-s="'+s.n+'"><span>'+s.name+'</span><b>'+s.n+'</b></button>').join("");document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;const p=pages.findIndex(x=>x.start.sura===s);openPage(p<0?1:p+1)})}
-function openPage(n){pageNo=Math.max(1,Math.min(604,Number(n)||1));const p=pages[pageNo-1];$("surahSection").hidden=true;$("searchResults").hidden=true;$("reader").hidden=false;$("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;$("pageContent").style.fontSize=fontSize+"px";$("pageContent").innerHTML='<img class="mushaf-image" src="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(pageNo).padStart(3,"0")+'.jpg" alt="صفحة '+pageNo+' من المصحف الشريف" loading="eager" decoding="async" onerror="this.outerHTML=\\'<div class=\\\'error\\\'>تعذر تحميل صورة الصفحة. تأكد من اتصال الإنترنت ثم أعد المحاولة.</div>\\'">';$("pageStart").textContent=NAMES[p.start.sura-1]+" · الآية "+p.start.aya;$("prevPage").disabled=pageNo===1;$("nextPage").disabled=pageNo===604;$("pageContent").scrollTop=0;localStorage.setItem(lastKey,String(pageNo));$("pageNumberBottom").textContent="صفحة "+pageNo;}
+function openPage(n){
+ pageNo=Math.max(1,Math.min(604,Number(n)||1));
+ const p=pages[pageNo-1];
+ $("surahSection").hidden=true;$("searchResults").hidden=true;$("reader").hidden=false;
+ $("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;
+ const img=document.createElement("img");img.className="mushaf-image";
+ img.src="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/"+String(pageNo).padStart(3,"0")+".jpg";
+ img.alt="صفحة "+pageNo+" من المصحف الشريف";img.loading="eager";img.decoding="async";
+ img.onerror=()=>{$("pageContent").innerHTML='<div class="error">تعذر تحميل صورة الصفحة. تأكد من اتصال الإنترنت ثم أعد المحاولة.</div>';};
+ $("pageContent").replaceChildren(img);
+ $("pageStart").textContent=NAMES[p.start.sura-1]+" · الآية "+p.start.aya;
+ $("prevPage").disabled=pageNo===1;$("nextPage").disabled=pageNo===604;
+ $("pageContent").scrollTop=0;localStorage.setItem(lastKey,String(pageNo));
+}
 
 function toggle(key,button){let m=marks();m=m.includes(key)?m.filter(x=>x!==key):m.concat(key);localStorage.setItem(marksKey,JSON.stringify(m));if(button)button.textContent=m.includes(key)?"إزالة الحفظ":"☆ حفظ";renderMarks()}
 function renderMarks(){const html=marks().map(key=>{const p=key.split(":").map(Number),s=surahs[p[0]-1],v=s&&s.verses[p[1]-1];return v?'<div class="result"><button class="soft" data-goto="'+key+'">سورة '+s.name+' · الآية '+p[1]+'</button><p>'+v.text+'</p><button class="soft" data-del="'+key+'">إزالة</button></div>':""}).join("");$("bookmarkList").innerHTML=html||"لا توجد آيات محفوظة بعد.";document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const p=b.dataset.goto.split(":").map(Number);const page=pages.findIndex(pg=>pg.verses.some(v=>v.s===p[0]&&v.n===p[1]));openPage(page+1)});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{localStorage.setItem(marksKey,JSON.stringify(marks().filter(x=>x!==b.dataset.del)));renderMarks()})}
