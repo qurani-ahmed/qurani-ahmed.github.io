@@ -21,8 +21,26 @@ function openPage(n){
  $("surahSection").hidden=true;$("searchResults").hidden=true;$("reader").hidden=false;
  $("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;
  const img=document.createElement("img");img.className="mushaf-image";
+ img.crossOrigin="anonymous";
  img.src="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/"+String(pageNo).padStart(3,"0")+".jpg";
  img.alt="صفحة "+pageNo+" من المصحف الشريف";img.loading="eager";img.decoding="async";
+ img.onload=()=>{
+   try{
+     const w=img.naturalWidth,h=img.naturalHeight,cv=document.createElement("canvas"),ctx=cv.getContext("2d",{willReadFrequently:true});
+     const scan=document.createElement("canvas");scan.width=Math.min(w,500);scan.height=Math.min(h,Math.round(h*0.98));
+     const sc=scan.getContext("2d",{willReadFrequently:true});sc.drawImage(img,0,0,scan.width,scan.height);
+     const data=sc.getImageData(0,0,scan.width,scan.height).data;let last=-1;
+     for(let y=scan.height-1;y>=0;y--){let dark=0;for(let x=Math.floor(scan.width*.06);x<scan.width*.94;x+=2){const k=(y*scan.width+x)*4;if((data[k]+data[k+1]+data[k+2])/3<205)dark++;}
+       if(dark>scan.width*.003){last=y;break;}
+     }
+     if(last>scan.height*.2){
+       const cropH=Math.min(h,Math.ceil((last+Math.round(scan.height*.035))*h/scan.height));
+       cv.width=w;cv.height=cropH;cv.getContext("2d").drawImage(img,0,0,w,cropH,0,0,w,cropH);
+       const cropped=document.createElement("img");cropped.className="mushaf-image";cropped.alt=img.alt;cropped.src=cv.toDataURL("image/jpeg",.94);
+       $("pageContent").replaceChildren(cropped);
+     }
+   }catch(e){/* Keep the original page if the browser blocks canvas processing. */}
+ };
  img.onerror=()=>{$("pageContent").innerHTML='<div class="error">تعذر تحميل صورة الصفحة. تأكد من اتصال الإنترنت ثم أعد المحاولة.</div>';};
  $("pageContent").replaceChildren(img);
  $("pageStart").textContent=NAMES[p.start.sura-1]+" · الآية "+p.start.aya;
@@ -52,5 +70,15 @@ $("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.s
 if(localStorage.getItem("qurani-dark")==="1")document.body.classList.add("dark");
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false});
 $("installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
+
+/* Natural horizontal swipe to turn pages; vertical gestures remain browser scrolling. */
+(()=>{
+ let sx=0,sy=0,active=false;
+ const area=$("pageContent");
+ area.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;active=true;});
+ area.addEventListener("pointerup",e=>{if(!active)return;active=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx<0)openPage(pageNo+1);else openPage(pageNo-1);}});
+ area.addEventListener("pointercancel",()=>{active=false;});
+})();
+
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 load().then(()=>{listSurahs();renderMarks();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);openPage(saved)}).catch(e=>{$("surahList").innerHTML='<div class="error">'+e.message+'</div>'});
