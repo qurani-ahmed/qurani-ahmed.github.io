@@ -27,7 +27,7 @@ function openPage(n){
  $("pageContent").replaceChildren(img);
  $("pageStart").textContent=NAMES[p.start.sura-1]+" · الآية "+p.start.aya;
  $("prevPage").disabled=pageNo===1;$("nextPage").disabled=pageNo===604;
- $("pageContent").scrollTop=0;localStorage.setItem(lastKey,String(pageNo));
+ $("pageContent").scrollTop=0;localStorage.setItem(lastKey,String(pageNo));updatePageBookmarkButton();
 }
 
 function toggle(key,button){let m=marks();m=m.includes(key)?m.filter(x=>x!==key):m.concat(key);localStorage.setItem(marksKey,JSON.stringify(m));if(button)button.textContent=m.includes(key)?"إزالة الحفظ":"☆ حفظ";renderMarks()}
@@ -39,6 +39,13 @@ $("prevPage").onclick=()=>openPage(pageNo-1);$("nextPage").onclick=()=>openPage(
 $("goPage").onclick=()=>openPage($("pageInput").value);
 $("pageInput").addEventListener("keydown",e=>{if(e.key==="Enter")openPage(e.target.value)});
 $("lastBtn").onclick=()=>{const p=Number(localStorage.getItem(lastKey)||0);if(p)openPage(p);else alert("لم يتم حفظ موضع قراءة بعد")};
+const pageMarksKey="qurani-page-bookmarks";
+function pageMarks(){try{return JSON.parse(localStorage.getItem(pageMarksKey)||"[]")}catch(e){return[]}}
+function updatePageBookmarkButton(){$("bookmarkPageBtn").textContent=pageMarks().includes(pageNo)?"إزالة العلامة":"علامة الصفحة"}
+$("bookmarkPageBtn").onclick=()=>{let m=pageMarks();m=m.includes(pageNo)?m.filter(x=>x!==pageNo):m.concat(pageNo);localStorage.setItem(pageMarksKey,JSON.stringify(m));updatePageBookmarkButton()};
+$("copyPageBtn").onclick=async()=>{const url=location.origin+location.pathname+"?page="+pageNo;try{await navigator.clipboard.writeText(url);alert("تم نسخ رابط الصفحة")}catch(e){prompt("انسخ رابط الصفحة",url)}};
+$("sharePageBtn").onclick=async()=>{const url=location.origin+location.pathname+"?page="+pageNo;try{if(navigator.share)await navigator.share({title:"قرآني - صفحة "+pageNo,url});else{await navigator.clipboard.writeText(url);alert("تم نسخ رابط المشاركة")}}catch(e){}}
+
 function setFont(d){fontSize=Math.max(18,Math.min(38,fontSize+d));localStorage.setItem("qurani-font",fontSize);$("pageContent").style.fontSize=fontSize+"px"}
 $("fontDown").onclick=()=>setFont(-2);$("fontUp").onclick=()=>setFont(2);
 $("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("qurani-dark",document.body.classList.contains("dark")?"1":"0")};
@@ -46,4 +53,4 @@ if(localStorage.getItem("qurani-dark")==="1")document.body.classList.add("dark")
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false});
 $("installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
-load().then(()=>{listSurahs();renderMarks();const saved=Number(localStorage.getItem(lastKey)||1);openPage(saved)}).catch(e=>{$("surahList").innerHTML='<div class="error">'+e.message+'</div>'});
+load().then(()=>{listSurahs();renderMarks();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);openPage(saved)}).catch(e=>{$("surahList").innerHTML='<div class="error">'+e.message+'</div>'});
