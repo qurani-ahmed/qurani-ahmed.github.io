@@ -1,12 +1,42 @@
-قرآني | القرآن الكريم
-قُرْآنِي
-رفيقك في تلاوة القرآن الكريم
-◐تثبيت التطبيق
-آخر موضع قراءةA−A+
-السور
-كل السور
-نتائج البحث
-الآيات المحفوظة
-لا توجد آيات محفوظة بعد.
-نص القرآن الكريم: Tanzil Project · تحديثات النص
-حقوق نص القرآن محفوظة لمشروع Tanzil وفق رخصة CC BY 3.0. لا يتم تعديل النص.
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f4">
+<meta name="description" content="قرآني - تطبيق عربي لقراءة القرآن الكريم والبحث في الآيات وحفظ موضع القراءة.">
+<meta name="robots" content="index,follow">
+<meta name="application-name" content="قرآني">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+<title>قرآني | القرآن الكريم</title>
+</head>
+<body>
+<header class="top">
+  <div><div class="brand">قُرْآنِي</div><small>رفيقك في تلاوة القرآن الكريم</small></div>
+  <div class="actions"><button id="themeBtn" aria-label="تغيير المظهر">◐</button><button id="installBtn" hidden>تثبيت التطبيق</button></div>
+</header>
+<main>
+  <section class="tools">
+    <input id="search" type="search" placeholder="ابحث باسم السورة أو في الآيات..." aria-label="بحث">
+    <div class="row"><button id="lastBtn" class="soft">آخر موضع قراءة</button><button id="fontDown" class="soft">A−</button><button id="fontUp" class="soft">A+</button></div>
+  </section>
+  <section id="surahSection"><h2>السور</h2><div id="surahList" class="surah-grid"></div></section>
+  <section id="reader" hidden>
+    <div class="reader-head"><button id="backBtn" class="soft">كل السور</button><div><h2 id="surahTitle"></h2><small id="surahMeta"></small></div></div>
+    <div id="verses" class="verses"></div>
+  </section>
+  <section id="searchResults" hidden><h2>نتائج البحث</h2><div id="results"></div></section>
+  <section id="bookmarks"><h2>الآيات المحفوظة</h2><div id="bookmarkList" class="muted">لا توجد آيات محفوظة بعد.</div></section>
+</main>
+<footer>
+<p>نص القرآن الكريم: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> · <a href="https://tanzil.net/updates/" target="_blank" rel="noopener">تحديثات النص</a></p>
+<p><a href="privacy.html">سياسة الخصوصية</a></p>
+<p>حقوق نص القرآن محفوظة لمشروع Tanzil وفق رخصة CC BY 3.0. لا يتم تعديل النص.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
