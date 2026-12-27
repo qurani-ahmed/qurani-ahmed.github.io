@@ -28,7 +28,7 @@ function showTab(tab){
 }
 function listSurahs(){
  $("surahList").innerHTML=surahs.map(s=>'<button class="surah" data-s="'+s.n+'"><span>'+s.name+'</span><b>'+s.n+'</b></button>').join("");
- document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;const p=pages.findIndex(x=>x.start.sura===s);openPage(p<0?1:p+1)});
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;const p=pages.findIndex(x=>x.verses.some(v=>v.s===s));openPage(p<0?1:p+1)});
 }
 function renderJuz(){
  const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
