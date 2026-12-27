@@ -34,3 +34,13 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}a{color:
 .page-actions{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
 .page-actions button{min-width:92px}
 @media(max-width:560px){.page-actions{position:sticky;bottom:0;background:var(--bg);padding:7px 0;z-index:2}.page-actions button{flex:1;min-width:0}}
+
+/* Fit the complete scanned Mushaf page to its natural text and aspect ratio */
+.mushaf-page{width:100%;max-width:760px;margin:0 auto;padding:0;overflow:visible;min-height:0}
+.page-content{width:100%;min-height:0;padding:0;margin:0;overflow:visible}
+.mushaf-image{display:block;width:100%;max-width:100%;height:auto;max-height:none;object-fit:contain;object-position:top center;margin:0 auto}
+@media(max-width:560px){
+ .mushaf-page{width:100%;padding:0;border:0;background:transparent}
+ .mushaf-image{width:100%;height:auto;max-height:none;object-fit:contain}
+ .page-content{overflow:visible}
+}
