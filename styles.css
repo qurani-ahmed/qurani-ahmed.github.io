@@ -30,3 +30,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}a{color:
 .page-bottom{display:none}
 .page-controls{background:var(--card);padding:10px;border:1px solid var(--line);border-radius:12px}
 @media(max-width:560px){.mushaf-page{padding:5px;border-width:1px}.page-content{min-height:0}.mushaf-image{max-height:calc(100vh - 235px);width:100%;object-fit:contain}}
+
+.page-actions{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
+.page-actions button{min-width:92px}
+@media(max-width:560px){.page-actions{position:sticky;bottom:0;background:var(--bg);padding:7px 0;z-index:2}.page-actions button{flex:1;min-width:0}}
