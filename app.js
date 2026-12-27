@@ -151,7 +151,8 @@ function init(){
  $("audioNext").onclick=()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}};
  $("audioPrev").onclick=()=>{if(audioIndex>0){audioIndex--;playCurrentAudio()}};
  $("quranAudio").addEventListener("ended",()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}else $("audioPlay").textContent="▶"});
- $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};\n $("audioDownload").onclick=()=>downloadCurrentChapter();
+ $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};
+ $("audioDownload").onclick=()=>downloadCurrentChapter();
  $("reciterSelect").onchange=()=>{const key=audioFiles[audioIndex]?.key||pages[pageNo-1].start.sura+":"+pages[pageNo-1].start.aya;loadAudio(key).catch(()=>alert("تعذر تغيير القارئ حالياً."))};
  $("closeTafsir").onclick=()=>$("tafsirModal").hidden=true;$("tafsirModal").addEventListener("click",e=>{if(e.target===$("tafsirModal"))$("tafsirModal").hidden=true});
  $("fontUp").onclick=()=>setFont(2);$("fontDown").onclick=()=>setFont(-2);
