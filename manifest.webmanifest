@@ -1,0 +1,20 @@
+{
+  "name": "قُرْآنِي | القرآن الكريم",
+  "short_name": "قُرْآنِي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#55745b",
+  "description": "تطبيق عربي لقراءة القرآن الكريم والبحث وحفظ موضع القراءة.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
