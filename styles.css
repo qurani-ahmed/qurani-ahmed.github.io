@@ -44,3 +44,24 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}a{color:
  .mushaf-image{width:100%;height:auto;max-height:none;object-fit:contain}
  .page-content{overflow:visible}
 }
+
+/* Clean page reader layout and finger-friendly page turning */
+#reader{width:100%}
+.reader-head{max-width:760px;margin:0 auto 10px}
+.mushaf-page{max-width:760px;margin:0 auto;background:#fff;border:1px solid #d8d8ce;border-radius:5px;box-shadow:0 5px 18px rgba(20,35,25,.10);overflow:hidden}
+.page-content{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.mushaf-image{width:100%;height:auto;display:block;max-width:100%;object-fit:contain;object-position:top center;pointer-events:none}
+.page-actions{margin:8px auto;max-width:760px}
+.page-controls{max-width:760px;margin:8px auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.page-controls>button{min-height:46px}
+@media(max-width:560px){
+ main{margin:10px auto;padding:0 10px}
+ .reader-head{padding:9px 12px;margin-bottom:8px}
+ .mushaf-page{width:100%;border-radius:4px}
+ .page-actions{gap:6px;margin:7px auto}
+ .page-actions button{font-size:13px;padding:9px 7px}
+ .page-controls{gap:5px;padding:7px}
+ .page-controls>button{flex:1;min-width:0;font-size:12px;padding:9px 5px}
+ .jump input{width:54px;padding:8px 4px}
+ .jump button{padding:9px 8px}
+}
