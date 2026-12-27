@@ -1,8 +1,12 @@
 const NAMES=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
-const $=id=>document.getElementById(id), marksKey="qurani-bookmarks", lastKey="qurani-last";
-let surahs=[],pages=[],pageNo=1,fontSize=Number(localStorage.getItem("qurani-font")||25),deferredInstall=null;
-const marks=()=>{try{return JSON.parse(localStorage.getItem(marksKey)||"[]")}catch(e){return[]}};
+const $=id=>document.getElementById(id);
+const marksKey="qurani-bookmarks",lastKey="qurani-last",pageMarksKey="qurani-page-bookmarks";
+let surahs=[],pages=[],pageNo=1,fontSize=25,deferredInstall=null,audioFiles=[],audioIndex=0,tafsirResources=[];
+const readJSON=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}};
+const marks=()=>readJSON(marksKey,[]);
+const pageMarks=()=>readJSON(pageMarksKey,[]);
 function norm(s){return s.normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim().toLowerCase()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function load(){
  const chunks=await Promise.all(Array.from({length:11},(_,i)=>fetch("data/quran-"+String(i+1).padStart(2,"0")+".txt").then(r=>{if(!r.ok)throw Error("تعذر تحميل بيانات القرآن");return r.text()})));
  const grouped=Array.from({length:114},()=>[]);
@@ -12,75 +16,125 @@ async function load(){
  const starts=await fetch("data/pages.json").then(r=>{if(!r.ok)throw Error("تعذر تحميل تقسيم صفحات المصحف");return r.json()});
  if(starts.length!==604)throw Error("تقسيم الصفحات غير مكتمل");
  const all=surahs.flatMap(s=>s.verses);
- pages=starts.map((st,i)=>{const next=starts[i+1];return {no:i+1,start:st,verses:all.filter(v=>(v.s>st.sura||(v.s===st.sura&&v.n>=st.aya))&&(!next||v.s<next.sura||(v.s===next.sura&&v.n<next.aya))) }});
+ pages=starts.map((st,i)=>{const next=starts[i+1];return{no:i+1,start:st,verses:all.filter(v=>(v.s>st.sura||(v.s===st.sura&&v.n>=st.aya))&&(!next||v.s<next.sura||(v.s===next.sura&&v.n<next.aya))) }});
 }
-function listSurahs(){ $("surahList").innerHTML=surahs.map(s=>'<button class="surah" data-s="'+s.n+'"><span>'+s.name+'</span><b>'+s.n+'</b></button>').join("");document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;const p=pages.findIndex(x=>x.start.sura===s);openPage(p<0?1:p+1)})}
+function showTab(tab){
+ const ids={home:"homeSection",surahs:"surahSection",juz:"juzSection",bookmarks:"bookmarks",settings:"settingsSection",search:"toolsSection",reader:"reader"};
+ ["homeSection","toolsSection","surahSection","juzSection","reader","searchResults","bookmarks","settingsSection"].forEach(id=>$(id).hidden=true);
+ if(tab==="search"){$("toolsSection").hidden=false;$("searchResults").hidden=!!$("search").value; if(!$("search").value)$("surahSection").hidden=true}
+ else $(ids[tab]||"homeSection").hidden=false;
+ document.querySelectorAll(".bottom-nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ $("audioDock").hidden=tab!=="reader"||!audioFiles.length;
+}
+function listSurahs(){
+ $("surahList").innerHTML=surahs.map(s=>'<button class="surah" data-s="'+s.n+'"><span>'+s.name+'</span><b>'+s.n+'</b></button>').join("");
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;const p=pages.findIndex(x=>x.start.sura===s);openPage(p<0?1:p+1)});
+}
+function renderJuz(){
+ const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+ $("juzList").innerHTML=starts.map((p,i)=>'<button class="juz-card" data-juz="'+p+'"><span class="juz-number">'+String(i+1).padStart(2,"0")+'</span><span><b>الجزء '+(i+1)+'</b><small>صفحة '+p+'</small></span><span>←</span></button>').join("");
+ document.querySelectorAll("[data-juz]").forEach(b=>b.onclick=()=>openPage(+b.dataset.juz));
+}
 function openPage(n){
- pageNo=Math.max(1,Math.min(604,Number(n)||1));
- const thisPage=pageNo;
- const p=pages[pageNo-1];
- $("surahSection").hidden=true;$("searchResults").hidden=true;$("reader").hidden=false;
- $("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;
- const img=document.createElement("img");img.className="mushaf-image";
- img.crossOrigin="anonymous";
- img.src="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/"+String(pageNo).padStart(3,"0")+".jpg";
- img.alt="صفحة "+pageNo+" من المصحف الشريف";img.loading="eager";img.decoding="async";
- img.onload=()=>{
-   if(thisPage!==pageNo)return;
-   try{
-     const w=img.naturalWidth,h=img.naturalHeight,cv=document.createElement("canvas"),ctx=cv.getContext("2d",{willReadFrequently:true});
-     const scan=document.createElement("canvas");scan.width=Math.min(w,500);scan.height=Math.min(h,Math.round(h*0.98));
-     const sc=scan.getContext("2d",{willReadFrequently:true});sc.drawImage(img,0,0,scan.width,scan.height);
-     const data=sc.getImageData(0,0,scan.width,scan.height).data;let last=-1;
-     for(let y=scan.height-1;y>=0;y--){let dark=0;for(let x=Math.floor(scan.width*.06);x<scan.width*.94;x+=2){const k=(y*scan.width+x)*4;if((data[k]+data[k+1]+data[k+2])/3<205)dark++;}
-       if(dark>scan.width*.003){last=y;break;}
-     }
-     if(last>scan.height*.2){
-       const cropH=Math.min(h,Math.ceil((last+Math.round(scan.height*.035))*h/scan.height));
-       cv.width=w;cv.height=cropH;cv.getContext("2d").drawImage(img,0,0,w,cropH,0,0,w,cropH);
-       const cropped=document.createElement("img");cropped.className="mushaf-image";cropped.alt=img.alt;cropped.src=cv.toDataURL("image/jpeg",.94);
-       $("pageContent").replaceChildren(cropped);
-     }
-   }catch(e){/* Keep the original page if the browser blocks canvas processing. */}
- };
- img.onerror=()=>{$("pageContent").innerHTML='<div class="error">تعذر تحميل صورة الصفحة. تأكد من اتصال الإنترنت ثم أعد المحاولة.</div>';};
+ pageNo=Math.max(1,Math.min(604,Number(n)||1));const p=pages[pageNo-1];
+ showTab("reader");$("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;
+ const img=document.createElement("img");img.className="mushaf-image";img.src="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/"+String(pageNo).padStart(3,"0")+".jpg";img.alt="صفحة "+pageNo+" من المصحف الشريف";img.loading="eager";img.decoding="async";
+ img.onerror=()=>{$("pageContent").innerHTML='<div class="error">تعذر تحميل صورة الصفحة. تحقق من اتصال الإنترنت.</div>'};
  $("pageContent").replaceChildren(img);
  $("pageStart").textContent=NAMES[p.start.sura-1]+" · الآية "+p.start.aya;
+ $("continueTitle").textContent=NAMES[p.start.sura-1];$("continueMeta").textContent="صفحة "+pageNo+" من 604";
  $("prevPage").disabled=pageNo===1;$("nextPage").disabled=pageNo===604;
- $("pageContent").scrollTop=0;localStorage.setItem(lastKey,String(pageNo));updatePageBookmarkButton();
+ $("pageContent").scrollTop=0;localStorage.setItem(lastKey,String(pageNo));updatePageMarkButton();
+ const url=new URL(location.href);url.searchParams.set("page",pageNo);history.replaceState(null,"",url);
 }
-
-function toggle(key,button){let m=marks();m=m.includes(key)?m.filter(x=>x!==key):m.concat(key);localStorage.setItem(marksKey,JSON.stringify(m));if(button)button.textContent=m.includes(key)?"إزالة الحفظ":"☆ حفظ";renderMarks()}
-function renderMarks(){const html=marks().map(key=>{const p=key.split(":").map(Number),s=surahs[p[0]-1],v=s&&s.verses[p[1]-1];return v?'<div class="result"><button class="soft" data-goto="'+key+'">سورة '+s.name+' · الآية '+p[1]+'</button><p>'+v.text+'</p><button class="soft" data-del="'+key+'">إزالة</button></div>':""}).join("");$("bookmarkList").innerHTML=html||"لا توجد آيات محفوظة بعد.";document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const p=b.dataset.goto.split(":").map(Number);const page=pages.findIndex(pg=>pg.verses.some(v=>v.s===p[0]&&v.n===p[1]));openPage(page+1)});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{localStorage.setItem(marksKey,JSON.stringify(marks().filter(x=>x!==b.dataset.del)));renderMarks()})}
-function search(value){const q=norm(value);if(!q){$("searchResults").hidden=true;$("reader").hidden=true;$("surahSection").hidden=false;listSurahs();return}const found=[];surahs.forEach(s=>s.verses.forEach(v=>{if(norm(v.text).includes(q)&&found.length<100)found.push({s,v})}));const names=surahs.filter(s=>norm(s.name).includes(q));$("surahSection").hidden=true;$("reader").hidden=true;$("searchResults").hidden=false;$("results").innerHTML=names.map(s=>'<div class="result"><button class="soft" data-name="'+s.n+'">سورة '+s.name+'</button></div>').join("")+found.map(x=>'<div class="result"><button class="soft" data-result="'+x.s.n+':'+x.v.n+'">سورة '+x.s.name+' · الآية '+x.v.n+'</button><p>'+x.v.text+'</p></div>').join("")||'<p class="muted">لا توجد نتائج.</p>';document.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>{const p=pages.findIndex(pg=>pg.start.sura===+b.dataset.name);openPage(p+1)});document.querySelectorAll("[data-result]").forEach(b=>b.onclick=()=>{const p=b.dataset.result.split(":").map(Number);const pg=pages.findIndex(x=>x.verses.some(v=>v.s===p[0]&&v.n===p[1]));openPage(pg+1)})}
-$("search").addEventListener("input",e=>search(e.target.value));
-$("backBtn").onclick=()=>{$("reader").hidden=true;$("surahSection").hidden=false};
-$("prevPage").onclick=()=>openPage(pageNo-1);$("nextPage").onclick=()=>openPage(pageNo+1);
-$("goPage").onclick=()=>openPage($("pageInput").value);
-$("pageInput").addEventListener("keydown",e=>{if(e.key==="Enter")openPage(e.target.value)});
-$("lastBtn").onclick=()=>{const p=Number(localStorage.getItem(lastKey)||0);if(p)openPage(p);else alert("لم يتم حفظ موضع قراءة بعد")};
-const pageMarksKey="qurani-page-bookmarks";
-function pageMarks(){try{return JSON.parse(localStorage.getItem(pageMarksKey)||"[]")}catch(e){return[]}}
-function updatePageBookmarkButton(){$("bookmarkPageBtn").textContent=pageMarks().includes(pageNo)?"إزالة العلامة":"علامة الصفحة"}
-$("bookmarkPageBtn").onclick=()=>{let m=pageMarks();m=m.includes(pageNo)?m.filter(x=>x!==pageNo):m.concat(pageNo);localStorage.setItem(pageMarksKey,JSON.stringify(m));updatePageBookmarkButton()};
-$("copyPageBtn").onclick=async()=>{const url=location.origin+location.pathname+"?page="+pageNo;try{await navigator.clipboard.writeText(url);alert("تم نسخ رابط الصفحة")}catch(e){prompt("انسخ رابط الصفحة",url)}};
-$("sharePageBtn").onclick=async()=>{const url=location.origin+location.pathname+"?page="+pageNo;try{if(navigator.share)await navigator.share({title:"قرآني - صفحة "+pageNo,url});else{await navigator.clipboard.writeText(url);alert("تم نسخ رابط المشاركة")}}catch(e){}}
-
-function setFont(d){fontSize=Math.max(18,Math.min(38,fontSize+d));localStorage.setItem("qurani-font",fontSize);$("pageContent").style.fontSize=fontSize+"px"}
-$("fontDown").onclick=()=>setFont(-2);$("fontUp").onclick=()=>setFont(2);
-$("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("qurani-dark",document.body.classList.contains("dark")?"1":"0")};
-if(localStorage.getItem("qurani-dark")==="1")document.body.classList.add("dark");
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false});
-$("installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
-
-/* Natural horizontal swipe to turn pages; vertical gestures remain browser scrolling. */
-(()=>{
- let sx=0,sy=0,active=false;
- const area=$("pageContent");
- area.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;active=true;});
- area.addEventListener("pointerup",e=>{if(!active)return;active=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx<0)openPage(pageNo+1);else openPage(pageNo-1);}});
- area.addEventListener("pointercancel",()=>{active=false;});
-})();
-
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
-load().then(()=>{listSurahs();renderMarks();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);openPage(saved)}).catch(e=>{$("surahList").innerHTML='<div class="error">'+e.message+'</div>'});
+function toggleMark(key){let m=marks();m=m.includes(key)?m.filter(x=>x!==key):m.concat(key);localStorage.setItem(marksKey,JSON.stringify(m));renderMarks()}
+function renderMarks(){
+ const html=marks().map(key=>{const [sura,aya]=key.split(":").map(Number);const s=surahs[sura-1],v=s&&s.verses[aya-1];return v?'<div class="result"><b>سورة '+esc(s.name)+' · الآية '+aya+'</b><p>'+esc(v.text)+'</p><div class="result-actions"><button class="soft" data-goto="'+key+'">فتح في المصحف</button><button class="soft" data-tafsir="'+key+'">التفسير</button><button class="soft" data-del="'+key+'">إزالة</button></div></div>':""}).join("");
+ $("bookmarkList").innerHTML=html||'<p class="muted">لا توجد آيات محفوظة بعد.</p>';
+ document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const [s,a]=b.dataset.goto.split(":").map(Number);const p=pages.findIndex(pg=>pg.verses.some(v=>v.s===s&&v.n===a));openPage(p+1)});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{localStorage.setItem(marksKey,JSON.stringify(marks().filter(x=>x!==b.dataset.del)));renderMarks()});
+ document.querySelectorAll("[data-tafsir]").forEach(b=>b.onclick=()=>openTafsir(b.dataset.tafsir));
+ renderPageMarks();
+}
+function renderPageMarks(){
+ const m=pageMarks();$("pageBookmarkList").innerHTML=m.length?m.sort((a,b)=>a-b).map(p=>'<button class="juz-card" data-page-mark="'+p+'"><span class="juz-number">۞</span><span><b>صفحة '+p+'</b><small>فتح الصفحة المحفوظة</small></span><span>←</span></button>').join(""):'<p class="muted">لا توجد صفحات معلّمة.</p>';
+ document.querySelectorAll("[data-page-mark]").forEach(b=>b.onclick=()=>openPage(+b.dataset.pageMark));
+}
+function updatePageMarkButton(){const active=pageMarks().includes(pageNo);$("readerMark").textContent=active?"★":"☆";$("readerMark").setAttribute("aria-label",active?"إزالة علامة الصفحة":"حفظ الصفحة")}
+function togglePageMark(){let m=pageMarks();m=m.includes(pageNo)?m.filter(x=>x!==pageNo):m.concat(pageNo);localStorage.setItem(pageMarksKey,JSON.stringify(m));updatePageMarkButton();renderPageMarks()}
+function search(value){
+ const q=norm(value);if(!q){$("searchResults").hidden=true;return}
+ const found=[];surahs.forEach(s=>s.verses.forEach(v=>{if(norm(v.text).includes(q)&&found.length<80)found.push({s,v})}));
+ const names=surahs.filter(s=>norm(s.name).includes(q));
+ $("searchResults").hidden=false;
+ $("results").innerHTML=names.map(s=>'<div class="result"><button class="soft" data-name="'+s.n+'">سورة '+esc(s.name)+'</button></div>').join("")+found.map(x=>'<div class="result"><b>سورة '+esc(x.s.name)+' · الآية '+x.v.n+'</b><p>'+esc(x.v.text)+'</p><div class="result-actions"><button class="soft" data-result="'+x.s.n+':'+x.v.n+'">فتح في المصحف</button><button class="soft" data-tafsir="'+x.s.n+':'+x.v.n+'">التفسير</button><button class="soft" data-save="'+x.s.n+':'+x.v.n+'">☆ حفظ الآية</button><button class="soft" data-play-ayah="'+x.s.n+':'+x.v.n+'">▶ استمع</button></div></div>').join("")||'<p class="muted">لا توجد نتائج.</p>';
+ document.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>{const p=pages.findIndex(pg=>pg.start.sura===+b.dataset.name);openPage(p+1)});
+ document.querySelectorAll("[data-result]").forEach(b=>b.onclick=()=>{const [s,a]=b.dataset.result.split(":").map(Number);const p=pages.findIndex(pg=>pg.verses.some(v=>v.s===s&&v.n===a));openPage(p+1)});
+ document.querySelectorAll("[data-tafsir]").forEach(b=>b.onclick=()=>openTafsir(b.dataset.tafsir));
+ document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>toggleMark(b.dataset.save));
+ document.querySelectorAll("[data-play-ayah]").forEach(b=>b.onclick=()=>playAyahKey(b.dataset.playAyah));
+}
+async function fetchAudioChapter(sura,reciter){
+ let result=[],page=1,total=1;
+ do{const r=await fetch("https://api.quran.com/api/v4/recitations/"+reciter+"/by_chapter/"+sura+"?per_page=50&page="+page);if(!r.ok)throw Error("audio");const d=await r.json();result=result.concat(d.audio_files||[]);total=d.pagination?.total_pages||1;page++}while(page<=total&&page<=10);
+ return result.map(x=>({key:x.verse_key,url:x.url.startsWith("http")?x.url:"https://verses.quran.foundation/"+x.url}));
+}
+async function loadAudio(key){
+ const [sura]=key.split(":");const reciter=$("reciterSelect").value;
+ $("audioStatus").textContent="جارٍ تجهيز التلاوة…";$("audioDock").hidden=false;
+ audioFiles=await fetchAudioChapter(sura,reciter);audioIndex=Math.max(0,audioFiles.findIndex(x=>x.key===key));playCurrentAudio();
+}
+function playCurrentAudio(){
+ const item=audioFiles[audioIndex];if(!item)return;
+ $("quranAudio").src=item.url;$("audioTitle").textContent=NAMES[Number(item.key.split(":")[0])-1];$("audioStatus").textContent="الآية "+item.key.split(":")[1];
+ $("quranAudio").play().then(()=>$("audioPlay").textContent="Ⅱ").catch(()=>{$("audioStatus").textContent="اضغط تشغيل لبدء التلاوة";$("audioPlay").textContent="▶"});
+}
+function playAyahKey(key){showTab("reader");loadAudio(key).catch(()=>alert("تعذر تحميل التلاوة حالياً. تحقق من اتصال الإنترنت."))}
+async function loadTafsirResources(){
+ try{const r=await fetch("https://api.quran.com/api/v4/resources/tafsirs?language=ar");if(!r.ok)throw Error();const d=await r.json();tafsirResources=d.tafsirs||[]}catch(e){tafsirResources=[]}
+}
+async function openTafsir(key){
+ $("tafsirModal").hidden=false;$("tafsirTitle").textContent="تفسير الآية "+key;$("tafsirBody").textContent="جارٍ تحميل التفسير…";
+ try{
+  if(!tafsirResources.length)await loadTafsirResources();if(!tafsirResources.length)throw Error();
+  const resource=tafsirResources[0];const r=await fetch("https://api.quran.com/api/v4/tafsirs/"+resource.id+"/by_ayah/"+key+"?language=ar");if(!r.ok)throw Error();
+  const d=await r.json();const raw=(d.tafsir&&d.tafsir.text)||"لا يتوفر تفسير لهذه الآية.";
+  const parsed=new DOMParser().parseFromString(raw,"text/html");$("tafsirBody").textContent=resource.name+"\n\n"+parsed.body.textContent.trim();
+ }catch(e){$("tafsirBody").textContent="تعذر تحميل التفسير حالياً. حاول مرة أخرى عند توفر الاتصال."}
+}
+function setFont(delta){fontSize=Math.max(18,Math.min(38,fontSize+delta));document.documentElement.style.setProperty("--reader-font",fontSize+"px")}
+function sharePage(){const url=location.origin+location.pathname+"?page="+pageNo;if(navigator.share)navigator.share({title:"قرآني - صفحة "+pageNo,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert("تم نسخ الرابط")).catch(()=>prompt("انسخ الرابط",url));else prompt("انسخ الرابط",url)}
+function init(){
+ $("search").addEventListener("input",e=>search(e.target.value));
+ $("homeSearchBtn").onclick=()=>{showTab("search");$("search").value=$("homeSearch").value;search($("search").value)};
+ $("homeSearch").addEventListener("keydown",e=>{if(e.key==="Enter")$("homeSearchBtn").click()});
+ $("backBtn").onclick=()=>showTab("surahs");
+ $("prevPage").onclick=()=>openPage(pageNo-1);$("nextPage").onclick=()=>openPage(pageNo+1);
+ $("goPage").onclick=()=>openPage($("pageInput").value);$("pageInput").addEventListener("keydown",e=>{if(e.key==="Enter")openPage(e.target.value)});
+ $("lastBtn").onclick=()=>openPage(Number(localStorage.getItem(lastKey)||1));
+ $("continueBtn").onclick=()=>openPage(Number(localStorage.getItem(lastKey)||1));
+ $("readerMark").onclick=togglePageMark;$("sharePageBtn").onclick=sharePage;
+ $("readerAudio").onclick=()=>{const p=pages[pageNo-1];loadAudio(p.start.sura+":"+p.start.aya).catch(()=>alert("تعذر تحميل التلاوة حالياً."))};
+ $("audioPlay").onclick=()=>{const a=$("quranAudio");if(!a.src){$("readerAudio").click();return}if(a.paused)a.play().then(()=>$("audioPlay").textContent="Ⅱ");else{a.pause();$("audioPlay").textContent="▶"}};
+ $("audioNext").onclick=()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}};
+ $("audioPrev").onclick=()=>{if(audioIndex>0){audioIndex--;playCurrentAudio()}};
+ $("quranAudio").addEventListener("ended",()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}else $("audioPlay").textContent="▶"});
+ $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};
+ $("reciterSelect").onchange=()=>{const key=audioFiles[audioIndex]?.key||pages[pageNo-1].start.sura+":"+pages[pageNo-1].start.aya;loadAudio(key).catch(()=>alert("تعذر تغيير القارئ حالياً."))};
+ $("closeTafsir").onclick=()=>$("tafsirModal").hidden=true;$("tafsirModal").addEventListener("click",e=>{if(e.target===$("tafsirModal"))$("tafsirModal").hidden=true});
+ $("fontUp").onclick=()=>setFont(2);$("fontDown").onclick=()=>setFont(-2);
+ $("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("qurani-dark",document.body.classList.contains("dark")?"1":"0")};
+ $("settingsTheme").onclick=()=>$("themeBtn").click();if(localStorage.getItem("qurani-dark")==="1")document.body.classList.add("dark");
+ $("defaultReciter").onchange=()=>{$("reciterSelect").value=$("defaultReciter").value;localStorage.setItem("qurani-reciter",$("defaultReciter").value)};
+ $("reciterSelect").value=localStorage.getItem("qurani-reciter")||"7";
+ document.querySelectorAll("[data-tab],.quick-card[data-tab]").forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;showTab(tab);if(tab==="juz")renderJuz();if(tab==="bookmarks")renderMarks();if(tab==="search")$("search").focus()});
+ $("homeBtn").onclick=()=>showTab("home");
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false});
+ $("installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
+ let sx=0,sy=0,active=false;const area=$("pageContent");
+ area.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;active=true});
+ area.addEventListener("pointerup",e=>{if(!active)return;active=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx<0)openPage(pageNo+1);else openPage(pageNo-1)}});
+ area.addEventListener("pointercancel",()=>active=false);
+ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
+}
+load().then(()=>{listSurahs();renderJuz();renderMarks();init();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);$("continueTitle").textContent=NAMES[pages[saved-1].start.sura-1];$("continueMeta").textContent="صفحة "+saved+" من 604";showTab("home");if(requested)openPage(requested)}).catch(e=>{$("homeSection").innerHTML='<div class="error">'+esc(e.message)+'</div>'});
