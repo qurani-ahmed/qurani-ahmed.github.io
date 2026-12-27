@@ -17,6 +17,7 @@ async function load(){
 function listSurahs(){ $("surahList").innerHTML=surahs.map(s=>'<button class="surah" data-s="'+s.n+'"><span>'+s.name+'</span><b>'+s.n+'</b></button>').join("");document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;const p=pages.findIndex(x=>x.start.sura===s);openPage(p<0?1:p+1)})}
 function openPage(n){
  pageNo=Math.max(1,Math.min(604,Number(n)||1));
+ const thisPage=pageNo;
  const p=pages[pageNo-1];
  $("surahSection").hidden=true;$("searchResults").hidden=true;$("reader").hidden=false;
  $("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;
@@ -25,6 +26,7 @@ function openPage(n){
  img.src="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/"+String(pageNo).padStart(3,"0")+".jpg";
  img.alt="صفحة "+pageNo+" من المصحف الشريف";img.loading="eager";img.decoding="async";
  img.onload=()=>{
+   if(thisPage!==pageNo)return;
    try{
      const w=img.naturalWidth,h=img.naturalHeight,cv=document.createElement("canvas"),ctx=cv.getContext("2d",{willReadFrequently:true});
      const scan=document.createElement("canvas");scan.width=Math.min(w,500);scan.height=Math.min(h,Math.round(h*0.98));
