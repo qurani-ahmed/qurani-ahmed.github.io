@@ -228,12 +228,18 @@ function setAdhanStatus(message){const el=$("adhanStatus");if(el)el.textContent=
 function adhanDateFromTime(day,time){const m=String(time||"").match(/^(\d{1,2}):(\d{2})/);if(!m)return null;const d=new Date(day);d.setHours(Number(m[1]),Number(m[2]),0,0);return d}
 async function scheduleAdhanNotifications(requestPermission){
  const plugin=adhanPlugin();
- if(!plugin){setAdhanStatus("تم حفظ موقعك. لتشغيل الأذان تلقائيًا، استخدم نسخة التطبيق المثبتة واسمح بالإشعارات.");return false}
+ if(!plugin){setAdhanStatus("لتشغيل الأذان التلقائي افتح نسخة التطبيق المثبتة.");return false}
  const prefs={Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,enabled:true};
  localStorage.setItem(adhanPrefsKey,JSON.stringify(prefs));
  let permission=await plugin.checkPermissions();
  if(permission.display!=="granted"&&requestPermission)permission=await plugin.requestPermissions();
  if(permission.display!=="granted"){setAdhanStatus("اسمح للتطبيق بالإشعارات من إعدادات الجهاز لتشغيل الأذان تلقائيًا.");return false}
+ // A dedicated channel is required on Android 8+; use a new ID so a previously
+ // created silent channel cannot override the adhan sound.
+ const channelId="qurani_adhan_v2";
+ if(plugin.createChannel){
+  await plugin.createChannel({id:channelId,name:"أذان الصلوات",description:"تنبيهات مواقيت الصلاة بصوت الأذان",importance:5,sound:"adhan.wav",vibration:true,visibility:1});
+ }
  const pending=await plugin.getPending();
  const old=(pending.notifications||[]).filter(n=>n.id>=71000&&n.id<71100).map(n=>({id:n.id}));
  if(old.length)await plugin.cancel({notifications:old});
@@ -249,7 +255,7 @@ async function scheduleAdhanNotifications(requestPermission){
   Object.keys(adhanPrayerNames).forEach((key,index)=>{
    const at=adhanDateFromTime(day,result.data.timings[key]);
    if(!at||at.getTime()<=Date.now())return;
-   notifications.push({id:71000+offset*10+index,title:"حان الآن موعد صلاة "+adhanPrayerNames[key],body:"حيّ على الصلاة · تطبيق قُرآني",schedule:{at,allowWhileIdle:true},sound:"adhan.wav"});
+   notifications.push({id:71000+offset*10+index,title:"حان الآن موعد صلاة "+adhanPrayerNames[key],body:"حيّ على الصلاة · تطبيق قُرآني",schedule:{at,allowWhileIdle:true},channelId,sound:"adhan.wav"});
   });
  }
  if(!notifications.length){setAdhanStatus("لم يتم العثور على مواعيد قادمة للتنبيه.");return false}
