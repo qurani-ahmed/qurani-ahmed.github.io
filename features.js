@@ -145,13 +145,15 @@ async function initRadio(){
  audio.pause();audio.removeAttribute("src");audio.load();
  status.textContent="جاهز للتشغيل. اضغط زر التشغيل.";
  audio.onplaying=()=>status.textContent="يتم تشغيل إذاعة القرآن الكريم الآن.";
- audio.onerror=()=>{if(status)status.textContent="تعذر الاتصال بالبث. جرّب إعادة الاتصال أو تحقق من الإنترنت.";};
+ let fallbackUsed=false;
  const startFallback=()=>{
-  if(!audio.isConnected)return;
+  if(!audio.isConnected||fallbackUsed)return;
+  fallbackUsed=true;
   if(radioHls){radioHls.destroy();radioHls=null;}
   audio.src=RADIO_MP3;audio.load();
   status.textContent="جارٍ الاتصال بالبث الصوتي… اضغط تشغيل.";
  };
+ audio.onerror=()=>{if(!fallbackUsed)startFallback();else if(status)status.textContent="تعذر الاتصال بالبث. جرّب إعادة الاتصال أو تحقق من الإنترنت.";};
  const nativeHls=audio.canPlayType("application/vnd.apple.mpegurl");
  if(nativeHls){audio.src=RADIO_HLS;audio.load();}
  else{
