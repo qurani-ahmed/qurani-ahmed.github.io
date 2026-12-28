@@ -190,6 +190,7 @@ async function loadPrayerTimes(lat,lon,placeLabel){
  const result=await response.json();if(result.code!==200||!result.data?.timings)throw Error("بيانات المواقيت غير متاحة");
  renderPrayerTimes(result.data.timings,result.data.date?.readable||"مواقيت اليوم",placeLabel);
  localStorage.setItem("qurani-prayer-cache",JSON.stringify({day:new Date().toDateString(),lat,lon,data:result.data.timings,date:result.data.date?.readable||"مواقيت اليوم"}));
+ if(getAdhanPrefs().enabled)refreshAdhanNotifications();
 }
 function locateForPrayerTimes(){
  const status=$("prayerLocationStatus"),button=$("locateBtn");
