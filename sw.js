@@ -1,6 +1,6 @@
-/* Ahmed — Service Worker
+/* أحمد - AHMED — Service Worker
    نسخة الكاش تتحرك مع كل تحديث للملفات */
-var CACHE = 'ahmed-v1.7.1';
+var CACHE = 'ahmed-v1.7.2';
 var CORE = [
   './',
   './index.html',
@@ -56,8 +56,8 @@ self.addEventListener('activate', function (e) {
 /* إشعارات الأذان (Web Push) */
 self.addEventListener('push', function (e) {
   var d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Ahmed', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Ahmed', {
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'أحمد - AHMED', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'أحمد - AHMED', {
     body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png',
     tag: d.tag || 'azan', dir: 'rtl', lang: 'ar', data: { url: d.url || './' }
   }));
