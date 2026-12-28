@@ -4,7 +4,17 @@ const marksKey="qurani-bookmarks",lastKey="qurani-last",pageMarksKey="qurani-pag
 let surahs=[],pages=[],pageNo=1,fontSize=25,deferredInstall=null,audioFiles=[],audioIndex=0,tafsirResources=[];
 // Capture the install event immediately; load() fetches Quran data before init() runs.
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById("installBtn");if(b)b.hidden=false;});
-addEventListener("appinstalled",()=>{deferredInstall=null;const b=document.getElementById("installBtn");if(b){b.hidden=true;b.textContent="تم تثبيت التطبيق";}});\nfunction bindInstallButton(){\n const b=document.getElementById("installBtn");if(!b)return;\n b.onclick=async()=>{\n  if(!deferredInstall){alert("التثبيت المباشر غير متاح من المتصفح حالياً. افتح الموقع في Google Chrome وانتظر تحميله بالكامل. إذا لم تظهر نافذة التثبيت، فالمتصفح لم يوفّر خيار التثبيت بعد.");return;}\n  const promptEvent=deferredInstall;deferredInstall=null;\n  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")b.hidden=true;}\n  catch(e){deferredInstall=promptEvent;alert("تعذر فتح نافذة التثبيت. حاول مرة أخرى.");}\n };\n}\nbindInstallButton();
+addEventListener("appinstalled",()=>{deferredInstall=null;const b=document.getElementById("installBtn");if(b){b.hidden=true;b.textContent="تم تثبيت التطبيق";}});
+function bindInstallButton(){
+ const b=document.getElementById("installBtn");if(!b)return;
+ b.onclick=async()=>{
+  if(!deferredInstall){alert("التثبيت المباشر غير متاح من المتصفح حالياً. افتح الموقع في Google Chrome وانتظر تحميله بالكامل. إذا لم تظهر نافذة التثبيت، فالمتصفح لم يوفّر خيار التثبيت بعد.");return;}
+  const promptEvent=deferredInstall;deferredInstall=null;
+  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")b.hidden=true;}
+  catch(e){deferredInstall=promptEvent;alert("تعذر فتح نافذة التثبيت. حاول مرة أخرى.");}
+ };
+}
+bindInstallButton();
 const readJSON=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}};
 const marks=()=>readJSON(marksKey,[]);
 const pageMarks=()=>readJSON(pageMarksKey,[]);
