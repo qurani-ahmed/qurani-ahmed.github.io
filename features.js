@@ -41,10 +41,10 @@ function shell(){
  </div><div id="fx-panel" class="fx-panel"><div class="fx-empty">اختر إحدى الخدمات للبدء.</div></div>`;
  s.querySelectorAll("[data-fx]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.fx)));
 }
-function show(){
+function show(active="extras"){
  ["homeSection","toolsSection","surahSection","juzSection","reader","searchResults","bookmarks","settingsSection"].forEach(id=>{if($(id))$(id).hidden=true});
  $("featuresSection").hidden=false;
- document.querySelectorAll(".bottom-nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="extras"));
+ document.querySelectorAll(".bottom-nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===active));
 }
 function open(type){
  state.view=type;const p=$("fx-panel");
@@ -68,8 +68,12 @@ function qibla(){
  },e=>{out.textContent=e.code===1?"لم تسمح بالوصول للموقع. فعّل إذن الموقع وحاول مجددًا.":"تعذر تحديد موقعك. حاول مرة أخرى."},{enableHighAccuracy:true,timeout:15000});
 }
 function init(){
- const nav=document.querySelector('.bottom-nav [data-tab="extras"]');
- if(nav)nav.onclick=show;
+ document.querySelectorAll('.bottom-nav [data-tab]').forEach(nav=>{
+  if(nav.dataset.tab==="extras")nav.onclick=()=>show("extras");
+  if(nav.dataset.tab==="adhkar")nav.onclick=()=>{show("adhkar");open("adhkar")};
+  if(nav.dataset.tab==="hadiths")nav.onclick=()=>{show("hadiths");open("hadith")};
+ });
+ document.querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>{show("extras");open(btn.dataset.open)});
  const old=window.showTab;
  if(typeof old==="function")window.showTab=function(tab){$("featuresSection").hidden=true;return old(tab)};
  shell();
