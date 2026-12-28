@@ -294,7 +294,7 @@ function init(){
  $("settingsTheme").onclick=()=>$("themeBtn").click();if(localStorage.getItem("qurani-dark")==="1")document.body.classList.add("dark");
  $("defaultReciter").onchange=()=>{$("reciterSelect").value=$("defaultReciter").value;localStorage.setItem("qurani-reciter",$("defaultReciter").value)};
  $("reciterSelect").value=localStorage.getItem("qurani-reciter")||"7";
- document.querySelectorAll("[data-tab],.quick-card[data-tab]").forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;showTab(tab);if(tab==="juz")renderJuz();if(tab==="bookmarks")renderMarks();if(tab==="search")$("search").focus()});
+ document.querySelectorAll("[data-tab],.quick-card[data-tab]").forEach(b=>b.onclick=()=>{if(b.dataset.open){if(typeof window.openQuraniFeature==="function")window.openQuraniFeature(b.dataset.open);return;}const tab=b.dataset.tab;showTab(tab);if(tab==="juz")renderJuz();if(tab==="bookmarks")renderMarks();if(tab==="search")$("search").focus()});
  $("homeBtn").onclick=()=>showTab("home");
 
  const area=$("pageContent");
