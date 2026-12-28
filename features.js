@@ -79,18 +79,30 @@ async function enableQiblaSensor(){
    const permission=await DeviceOrientationEvent.requestPermission();
    if(permission!=="granted"){status.textContent="لم يتم السماح باستخدام مستشعر الاتجاه.";return}
   }
-  if(qiblaListener)window.removeEventListener("deviceorientation",qiblaListener,true);
+  if(qiblaListener){
+   window.removeEventListener("deviceorientation",qiblaListener,true);
+   window.removeEventListener("deviceorientationabsolute",qiblaListener,true);
+  }
+  let gotReading=false;
   qiblaListener=e=>{
    let heading=null;
-   if(typeof e.webkitCompassHeading==="number")heading=e.webkitCompassHeading;
-   else if(e.absolute===true&&typeof e.alpha==="number")heading=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
+   if(typeof e.webkitCompassHeading==="number"){
+    heading=e.webkitCompassHeading;
+   }else if(typeof e.alpha==="number"&&Number.isFinite(e.alpha)){
+    const angle=(screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);
+    heading=(360-e.alpha+angle+360)%360;
+   }
    if(heading===null||!Number.isFinite(heading))return;
-   qiblaHeading=heading;renderQiblaNeedle();
+   qiblaHeading=heading;gotReading=true;renderQiblaNeedle();
+   if(status)status.textContent=e.absolute===true||e.type==="deviceorientationabsolute"?"البوصلة تعمل — وجّه السهم نحو القبلة":"الاتجاه يتحرك من مستشعر الهاتف وقد يحتاج إلى معايرة.";
   };
+  window.addEventListener("deviceorientationabsolute",qiblaListener,true);
   window.addEventListener("deviceorientation",qiblaListener,true);
-  status.textContent="حرّك الهاتف ببطء على شكل رقم 8 إذا احتاجت البوصلة معايرة.";
- }catch(err){status.textContent="تعذر تشغيل البوصلة. تأكد من إذن مستشعر الحركة واستخدم اتصالًا آمنًا."}
+  status.textContent="بانتظار مستشعر الهاتف… حرّك الجهاز ببطء.";
+  setTimeout(()=>{if(!gotReading&&status&&status.isConnected)status.textContent="لم تصل قراءة من مستشعر الاتجاه. افتح الموقع في Chrome بدل متصفح فيسبوك، وتأكد من تفعيل إذن الحركة والبوصلة.";},3500);
+ }catch(err){status.textContent="تعذر تشغيل البوصلة. افتح الموقع في Chrome واسمح بإذن مستشعر الحركة."}
 }
+
 function renderQiblaNeedle(){
  const needle=$("fx-qibla-needle"),degree=$("fx-qibla-degree"),status=$("fx-qibla-status");
  if(!needle)return;
