@@ -15,3 +15,5 @@
 .fx-qibla-degree{font-size:40px;color:#f4b82f;line-height:1.2}
 .fx-qibla-status{color:var(--muted);font-size:13px;margin:8px 0 14px}
 .fx-qibla-wrap button,.fx-compass-wrap button{padding:12px 24px;border:0;border-radius:12px;background:var(--green);color:white;font-weight:700}
+
+.fx-radio{text-align:center;padding:8px 0}.fx-radio h3{margin:8px 0}.fx-radio p{color:var(--muted);font-size:13px}.fx-radio audio{width:100%;margin:18px 0 8px;accent-color:var(--green)}.fx-radio-live{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:30px;background:var(--soft);color:var(--green);font-size:12px;font-weight:700}.fx-radio-live i{width:8px;height:8px;border-radius:50%;background:#d64b4b;box-shadow:0 0 0 4px #d64b4b22}.fx-radio>small{display:block;line-height:1.8;color:var(--muted);font-size:11px;margin-top:12px}
