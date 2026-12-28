@@ -195,3 +195,18 @@ main{width:min(620px,100%);margin:0 auto;padding:0 0 14px}.home-view{display:blo
 .audio-dock .audio-info b{font-size:clamp(15px,3.5vw,22px);color:#fff}.audio-dock .audio-info small{font-size:13px;color:#aab9c8}.audio-dock .audio-control{background:#ffb92d;color:#0b2b4b;border:0}.audio-dock select{background:#173d60;color:#fff;border:1px solid #49647e}
 body{padding-bottom:130px}
 @media(max-width:430px){.radio-dock,.audio-dock{left:2.5%;right:2.5%;min-height:82px;padding:9px 12px;gap:9px;border-radius:24px}.radio-dock>button{flex-basis:58px;width:58px;height:58px;min-height:58px;border-radius:19px}.radio-dock-info b{font-size:15px}.radio-dock-info small{font-size:12px}.radio-equalizer{gap:3px}.radio-equalizer i{width:6px}.bottom-nav.mi-nav{left:2.5%;right:2.5%;bottom:7px;min-height:91px;border-radius:25px;padding-inline:7px}.mi-nav button{min-height:68px;gap:5px}.mi-nav button span{font-size:27px;height:34px}.mi-nav button small{font-size:10px}.mi-nav button.nav-center{flex-basis:72px;min-height:80px;margin-top:-25px;border-radius:22px}.mi-nav button.nav-center span{font-size:33px}}
+
+/* Compact controls: move the now-playing strip from the top to just above bottom navigation */
+.radio-dock{top:auto;bottom:112px;left:4%;right:4%;min-height:66px;padding:8px 12px;gap:10px;border-radius:19px}
+.radio-dock>button{flex:0 0 48px;width:48px;height:48px;min-height:48px;border-radius:15px;font-size:21px}
+.radio-dock-info b{font-size:15px}.radio-dock-info small{font-size:11px}
+.radio-equalizer{height:26px;gap:4px}.radio-equalizer i{width:5px;height:13px}.radio-equalizer i:nth-child(2){height:22px}.radio-equalizer i:nth-child(3){height:17px}
+.audio-dock{top:auto;bottom:112px;left:4%;right:4%;min-height:66px;padding:8px 12px;gap:6px;border-radius:19px}
+.audio-dock .audio-info b{font-size:14px}.audio-dock .audio-info small{font-size:11px}.audio-dock .audio-control{min-width:29px;min-height:31px;padding:3px 6px;font-size:12px}
+.audio-dock select{max-width:70px;padding:5px;font-size:10px}
+.bottom-nav.mi-nav{left:4%;right:4%;bottom:7px;min-height:76px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));border-radius:21px}
+.mi-nav button{min-height:62px;gap:3px}.mi-nav button span{min-width:34px;height:31px;font-size:24px}.mi-nav button small{font-size:10px}
+.mi-nav button.active span{min-width:34px;height:31px}
+.mi-nav button.nav-center{flex:0 0 62px;min-height:66px;margin-top:-18px;border-radius:18px}.mi-nav button.nav-center span{font-size:29px}
+body{padding-bottom:105px}
+@media(max-width:430px){.radio-dock,.audio-dock{top:auto;bottom:99px;left:3%;right:3%;min-height:60px;padding:7px 10px;gap:8px;border-radius:17px}.radio-dock>button{flex-basis:44px;width:44px;height:44px;min-height:44px;border-radius:13px}.radio-dock-info b{font-size:13px}.radio-dock-info small{font-size:10px}.radio-equalizer{gap:3px}.radio-equalizer i{width:4px}.bottom-nav.mi-nav{left:3%;right:3%;bottom:6px;min-height:68px;padding:4px 5px calc(4px + env(safe-area-inset-bottom));border-radius:19px}.mi-nav button{min-height:56px;gap:2px}.mi-nav button span{min-width:30px;height:28px;font-size:22px}.mi-nav button small{font-size:9px}.mi-nav button.nav-center{flex-basis:56px;min-height:59px;margin-top:-15px;border-radius:16px}.mi-nav button.nav-center span{font-size:26px}.audio-dock .audio-control{min-width:26px;min-height:29px}.audio-dock select{max-width:62px}}
