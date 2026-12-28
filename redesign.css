@@ -168,3 +168,30 @@ main{width:min(620px,100%);margin:0 auto;padding:0 0 14px}.home-view{display:blo
  .salawat-strip .salawat-action{height:44px!important;min-height:44px!important;width:58px!important;min-width:58px!important;padding:3px!important;border-radius:10px!important}
  .salawat-strip .salawat-calligraphy{font-size:15px!important;line-height:1.25!important}
 }
+
+/* Reference-inspired navy and gold media player + floating navigation */
+:root{--mi-navy:#0b2b4b;--mi-gold:#ffb92d}
+.radio-dock{position:fixed;top:8px;left:3%;right:3%;z-index:60;min-height:94px;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:28px;background:#0b2b4b;color:#fff;box-shadow:0 12px 28px #071d3440;direction:rtl}
+.radio-dock[hidden]{display:none!important}
+.radio-dock>button{order:3;flex:0 0 68px;width:68px;height:68px;min-height:68px;border:0;border-radius:22px;background:#ffb92d;color:#0b2b4b;font-size:27px;padding:0}
+.radio-dock-info{order:2;display:grid;gap:2px;flex:1;min-width:0;text-align:right}
+.radio-dock-info b{font-family:Tahoma,sans-serif;font-size:clamp(15px,3.5vw,23px);font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-dock-info small{font-family:Tahoma,sans-serif;font-size:14px;color:#aab9c8}
+.radio-equalizer{order:1;display:flex;align-items:center;gap:5px;height:36px;margin-inline:2px}
+.radio-equalizer i{display:block;width:7px;height:18px;border-radius:5px;background:#ffb92d}
+.radio-equalizer i:nth-child(2){height:31px}.radio-equalizer i:nth-child(3){height:23px}
+.radio-dock.is-playing .radio-equalizer i{animation:radio-bars .7s ease-in-out infinite alternate}
+.radio-dock.is-playing .radio-equalizer i:nth-child(2){animation-delay:.2s}.radio-dock.is-playing .radio-equalizer i:nth-child(3){animation-delay:.4s}
+@keyframes radio-bars{to{transform:scaleY(.4)}}
+.radio-dock audio{display:none}
+.bottom-nav.mi-nav{position:fixed;left:3%;right:3%;bottom:10px;min-height:104px;align-items:center;justify-content:space-around;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:0;border-radius:30px;background:#fff;box-shadow:0 10px 35px #10243b24;z-index:55;direction:rtl}
+.mi-nav button{flex:1;min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:4px 2px;background:transparent;color:#8794a0;border:0;border-radius:18px}
+.mi-nav button span{display:grid;place-items:center;min-width:42px;height:40px;padding:0;font-family:Arial,sans-serif;font-size:31px;line-height:1;color:inherit;background:transparent}
+.mi-nav button small{font-family:Tahoma,sans-serif;font-size:clamp(11px,2.8vw,16px);font-weight:600;color:inherit;white-space:nowrap}
+.mi-nav button.active{color:#0b2b4b}.mi-nav button.active span{background:transparent;min-width:42px;height:40px;padding:0}
+.mi-nav button.nav-center{flex:0 0 82px;min-height:90px;margin-top:-30px;border-radius:25px;background:#0b2b4b;color:#ffb92d;box-shadow:0 9px 22px #0b2b4b35}
+.mi-nav button.nav-center span{font-size:37px;color:#ffb92d}.mi-nav button.nav-center small{display:none}
+.audio-dock{top:8px;bottom:auto;left:3%;right:3%;min-height:94px;padding:12px 18px;border:0;border-radius:28px;background:#0b2b4b;color:#fff;box-shadow:0 12px 28px #071d3440;z-index:60;direction:rtl}
+.audio-dock .audio-info b{font-size:clamp(15px,3.5vw,22px);color:#fff}.audio-dock .audio-info small{font-size:13px;color:#aab9c8}.audio-dock .audio-control{background:#ffb92d;color:#0b2b4b;border:0}.audio-dock select{background:#173d60;color:#fff;border:1px solid #49647e}
+body{padding-bottom:130px}
+@media(max-width:430px){.radio-dock,.audio-dock{left:2.5%;right:2.5%;min-height:82px;padding:9px 12px;gap:9px;border-radius:24px}.radio-dock>button{flex-basis:58px;width:58px;height:58px;min-height:58px;border-radius:19px}.radio-dock-info b{font-size:15px}.radio-dock-info small{font-size:12px}.radio-equalizer{gap:3px}.radio-equalizer i{width:6px}.bottom-nav.mi-nav{left:2.5%;right:2.5%;bottom:7px;min-height:91px;border-radius:25px;padding-inline:7px}.mi-nav button{min-height:68px;gap:5px}.mi-nav button span{font-size:27px;height:34px}.mi-nav button small{font-size:10px}.mi-nav button.nav-center{flex-basis:72px;min-height:80px;margin-top:-25px;border-radius:22px}.mi-nav button.nav-center span{font-size:33px}}
