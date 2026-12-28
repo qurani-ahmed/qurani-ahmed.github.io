@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qurani-ahmed.github.io/sitemap-qurani.xml
+Sitemap: https://qurani-ahmed.github.io/sitemap.xml
