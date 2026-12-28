@@ -175,6 +175,48 @@ async function openTafsir(key){
 }
 function setFont(delta){fontSize=Math.max(18,Math.min(38,fontSize+delta));document.documentElement.style.setProperty("--reader-font",fontSize+"px")}
 function sharePage(){const url=location.origin+location.pathname+"?page="+pageNo;if(navigator.share)navigator.share({title:"قرآني - صفحة "+pageNo,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert("تم نسخ الرابط")).catch(()=>prompt("انسخ الرابط",url));else prompt("انسخ الرابط",url)}
+
+const prayerLocationKey="qurani-prayer-location";
+function renderPrayerTimes(timings,dateLabel,placeLabel){
+ const ids={Fajr:"prayerFajr",Dhuhr:"prayerDhuhr",Asr:"prayerAsr",Maghrib:"prayerMaghrib",Isha:"prayerIsha"};
+ Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el)el.textContent=String(timings[key]||"—").replace(/\\s*\\([^)]*\\)/g,"").trim()});
+ $("prayerDate").textContent=dateLabel||"مواقيت اليوم";
+ $("prayerLocationStatus").textContent=placeLabel||"تم تحديث المواقيت حسب موقعك";
+}
+async function loadPrayerTimes(lat,lon,placeLabel){
+ const stamp=Math.floor(Date.now()/1000);
+ const url="https://api.aladhan.com/v1/timings/"+stamp+"?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&method=5&school=0";
+ const response=await fetch(url);if(!response.ok)throw Error("تعذر جلب المواقيت");
+ const result=await response.json();if(result.code!==200||!result.data?.timings)throw Error("بيانات المواقيت غير متاحة");
+ renderPrayerTimes(result.data.timings,result.data.date?.readable||"مواقيت اليوم",placeLabel);
+ localStorage.setItem("qurani-prayer-cache",JSON.stringify({day:new Date().toDateString(),lat,lon,data:result.data.timings,date:result.data.date?.readable||"مواقيت اليوم"}));
+}
+function locateForPrayerTimes(){
+ const status=$("prayerLocationStatus"),button=$("locateBtn");
+ if(!navigator.geolocation){status.textContent="المتصفح لا يدعم تحديد الموقع.";return}
+ button.disabled=true;status.textContent="جارٍ تحديد موقعك…";
+ navigator.geolocation.getCurrentPosition(async position=>{
+  const lat=position.coords.latitude,lon=position.coords.longitude;
+  localStorage.setItem(prayerLocationKey,JSON.stringify({lat,lon}));
+  try{await loadPrayerTimes(lat,lon,"تم تحديد موقعك الجغرافي");}
+  catch(e){status.textContent="تم تحديد موقعك، لكن تعذر تحميل المواقيت. تحقق من الإنترنت."}
+  finally{button.disabled=false}
+ },error=>{
+  const messages={1:"لم تسمح بالوصول للموقع. فعّل إذن الموقع أو حاول مرة أخرى.",2:"تعذر تحديد موقعك الحالي.",3:"انتهت مهلة تحديد الموقع. حاول مرة أخرى."};
+  status.textContent=messages[error.code]||"تعذر تحديد الموقع.";
+  button.disabled=false;
+ },{enableHighAccuracy:false,timeout:15000,maximumAge:3600000});
+}
+function restorePrayerTimes(){
+ const saved=readJSON(prayerLocationKey,null);if(!saved||!Number.isFinite(saved.lat)||!Number.isFinite(saved.lon))return;
+ const cached=readJSON("qurani-prayer-cache",null);
+ if(cached&&cached.day===new Date().toDateString()&&cached.lat===saved.lat&&cached.lon===saved.lon){
+  renderPrayerTimes(cached.data,cached.date,"الموقع المحفوظ على جهازك");
+ }else{
+  $("prayerLocationStatus").textContent="جارٍ تحديث المواقيت للموقع المحفوظ…";
+  loadPrayerTimes(saved.lat,saved.lon,"الموقع المحفوظ على جهازك").catch(()=>{$("prayerLocationStatus").textContent="تعذر تحديث المواقيت. اضغط تحديد موقعي وحاول مجددًا."});
+ }
+}
 function init(){
  $("search").addEventListener("input",e=>search(e.target.value));
  $("homeSearchBtn").onclick=()=>{showTab("search");$("search").value=$("homeSearch").value;search($("search").value)};
@@ -193,6 +235,7 @@ function init(){
  $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};
  $("audioDownload").onclick=()=>downloadCurrentChapter();
  $("downloadPagesBtn").onclick=()=>downloadAllPages();
+ $("locateBtn").onclick=locateForPrayerTimes;restorePrayerTimes();
  $("reciterSelect").onchange=()=>{const key=audioFiles[audioIndex]?.key||pages[pageNo-1].start.sura+":"+pages[pageNo-1].start.aya;loadAudio(key).catch(()=>alert("تعذر تغيير القارئ حالياً."))};
  $("closeTafsir").onclick=()=>$("tafsirModal").hidden=true;$("tafsirModal").addEventListener("click",e=>{if(e.target===$("tafsirModal"))$("tafsirModal").hidden=true});
  $("fontUp").onclick=()=>setFont(2);$("fontDown").onclick=()=>setFont(-2);
