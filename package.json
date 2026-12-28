@@ -1,0 +1,16 @@
+{
+  "name": "qurani-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for Qurani Mushaf app",
+  "scripts": {
+    "build:android": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/android": "^6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1"
+  }
+}
