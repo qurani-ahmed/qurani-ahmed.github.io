@@ -1,4 +1,4 @@
-const CACHE="qurani-v50";
+const CACHE="qurani-v51";
 const CORE=["./","index.html","styles.css","features.css","features.js","redesign.css","redesign.js","app.js","manifest.webmanifest","privacy.html","icon.png","icon-192.svg","data/pages.json",...Array.from({length:11},(_,i)=>"data/quran-"+String(i+1).padStart(2,"0")+".txt")];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
