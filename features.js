@@ -163,7 +163,7 @@ function init(){
   if(nav.dataset.tab==="adhkar")nav.onclick=()=>{show("adhkar");open("adhkar")};
   if(nav.dataset.tab==="hadiths")nav.onclick=()=>{show("hadiths");open("hadith")};
  });
- document.querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>{show("extras");open(btn.dataset.open)});
+ document.querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>{show("extras");open(btn.dataset.open);$("featuresSection").scrollIntoView({behavior:"smooth",block:"start"})});
  const old=window.showTab;
  if(typeof old==="function")window.showTab=function(tab){$("featuresSection").hidden=true;return old(tab)};
  shell();
