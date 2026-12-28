@@ -217,3 +217,10 @@ body{padding-bottom:105px}
 .bottom-nav.mi-nav button[data-tab="home"] small,
 .bottom-nav.mi-nav button[data-tab="surahs"] small{font-size:9px}
 @media(max-width:430px){.bottom-nav.mi-nav button[data-tab="home"] span,.bottom-nav.mi-nav button[data-tab="surahs"] span{font-size:18px;min-width:26px;height:23px}}
+
+/* Further reduce Today and Quran icons */
+.bottom-nav.mi-nav button[data-tab="home"] span,
+.bottom-nav.mi-nav button[data-tab="surahs"] span{font-size:15px;min-width:22px;height:20px}
+.bottom-nav.mi-nav button[data-tab="home"] small,
+.bottom-nav.mi-nav button[data-tab="surahs"] small{font-size:8px}
+@media(max-width:430px){.bottom-nav.mi-nav button[data-tab="home"] span,.bottom-nav.mi-nav button[data-tab="surahs"] span{font-size:14px;min-width:20px;height:18px}}
