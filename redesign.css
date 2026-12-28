@@ -71,3 +71,33 @@ main{width:min(620px,100%);margin:0 auto;padding:0 0 14px}.home-view{display:blo
  .salawat-strip .salawat-action{width:88px;min-width:88px;height:76px;min-height:76px;border-radius:19px}
  .salawat-strip .salawat-calligraphy{font-size:19px;line-height:1.65}
 }
+
+/* Compact mobile sizing: keep the salawat card close to the reference scale */
+.salawat-strip{
+ width:calc(100% - 36px);
+ max-width:620px;
+ min-height:0;
+ height:auto;
+ margin:12px auto 0;
+ padding:10px 12px;
+ border-radius:20px;
+ gap:10px;
+}
+.salawat-strip .salawat-action{
+ width:76px;
+ min-width:76px;
+ height:58px;
+ min-height:58px;
+ padding:6px 8px;
+ border-radius:14px;
+ font-size:17px;
+}
+.salawat-strip .salawat-calligraphy{
+ font-size:clamp(16px,4.2vw,23px);
+ line-height:1.45;
+}
+@media(max-width:390px){
+ .salawat-strip{width:calc(100% - 32px);min-height:0;padding:9px 10px;margin-top:10px;border-radius:18px;gap:8px}
+ .salawat-strip .salawat-action{width:66px;min-width:66px;height:54px;min-height:54px;border-radius:13px;font-size:16px}
+ .salawat-strip .salawat-calligraphy{font-size:16px;line-height:1.45}
+}
