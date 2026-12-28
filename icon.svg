@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#244b36"/><path d="M105 142h302v228H105z" fill="none" stroke="#f4f4df" stroke-width="13"/><path d="M165 215h182M165 265h182M165 315h120" stroke="#f4f4df" stroke-width="15" stroke-linecap="round"/><circle cx="256" cy="108" r="18" fill="#f4f4df"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#092d1d"/><stop offset=".55" stop-color="#07502f"/><stop offset="1" stop-color="#031b12"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2a8"/><stop offset=".45" stop-color="#e8bd51"/><stop offset="1" stop-color="#a66a16"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="15" y="15" width="482" height="482" rx="100" fill="none" stroke="url(#gold)" stroke-width="9"/>
+<path d="M58 420V212Q58 100 256 49Q454 100 454 212V420" fill="none" stroke="#d8ad45" stroke-width="5" opacity=".75"/>
+<path d="M80 405V224Q80 124 256 76Q432 124 432 224V405" fill="none" stroke="#f5d77c" stroke-width="2" opacity=".5"/>
+<g fill="url(#gold)"><path d="M90 176h13v-26h-13zM409 176h13v-26h-13z"/><path d="M96 140q-25 16-12 43h37q13-27-12-43l-6-18zM416 140q-25 16-12 43h37q13-27-12-43l-6-18z"/></g>
+<g fill="#e9c65e" opacity=".9"><path d="M256 95a26 26 0 1 0 26 26 21 21 0 1 1-26-26z"/><circle cx="302" cy="113" r="5"/></g>
+<text x="256" y="238" text-anchor="middle" direction="rtl" font-family="serif" font-size="83" font-weight="bold" fill="url(#gold)" stroke="#7a4a0c" stroke-width="1.5">قرآني</text>
+<path d="M90 326Q172 277 256 330Q340 277 422 326L404 390Q330 350 256 397Q182 350 108 390Z" fill="#6b3c13" opacity=".55" filter="url(#shadow)"/>
+<path d="M91 315Q174 270 256 322Q338 270 421 315L405 384Q329 345 256 390Q183 345 107 384Z" fill="#6a3d16" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/>
+<path d="M106 316Q180 284 250 331V371Q180 334 113 372Z" fill="#fff8dd" stroke="#d5a83e" stroke-width="3"/>
+<path d="M406 316Q332 284 262 331V371Q332 334 399 372Z" fill="#fff8dd" stroke="#d5a83e" stroke-width="3"/>
+<path d="M256 324V386" stroke="#c18a2c" stroke-width="5"/>
+<g stroke="#3b6b45" stroke-width="3" fill="none" opacity=".8"><path d="M132 328q48-20 98 8M132 341q48-20 98 8M132 354q48-20 98 8M380 328q-48-20-98 8M380 341q-48-20-98 8M380 354q-48-20-98 8"/></g>
+<path d="M73 435h366" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+</svg>
