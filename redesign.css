@@ -336,3 +336,32 @@ body{padding-bottom:88px}
  .mi-nav button small{font-size:7px}
  .radio-dock,.audio-dock{bottom:91px}
 }
+
+
+/* Compact page layout: reduce excessive vertical scrolling on phones and larger screens */
+.home-view{display:flex;flex-direction:column;gap:9px}
+.home-view>*{margin-top:0!important;margin-bottom:0!important}
+.mi-hero{padding:13px 15px;border-radius:17px}
+.mi-hero-row{gap:8px}
+.mi-hero h1{margin:3px 0;font-size:clamp(19px,4vw,25px)}
+.mi-hero p{margin:3px 0}
+.mi-prayer-strip{margin:0;gap:5px}
+.mi-prayer{padding:7px 2px}
+.mi-location-row{margin:0;min-height:32px}
+.mi-status{margin:0!important;font-size:10px;line-height:1.4}
+.mi-duo{gap:8px}
+.mi-duo-card{padding:9px 10px;min-height:76px}
+.mi-card{margin:0!important;padding:11px 12px;border-radius:15px}
+.mi-section{margin-bottom:6px}
+.mi-section h2{margin:0;font-size:15px}
+.mi-reading-row{padding:0;gap:7px}
+.mi-reading-row button{padding:7px 10px}
+.mi-service-grid{gap:7px}
+.mi-service{min-height:76px;padding:8px 7px;gap:3px}
+.mi-service>span{font-size:20px}
+.mi-search-row input,.mi-search-row button{min-height:36px}
+.mi-verse{margin:0;padding:10px 8px;font-size:17px;line-height:1.8}
+.mi-verse small{display:block;font-size:10px}
+@media(min-width:420px){.mi-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mi-service{min-height:78px}.mi-service b{font-size:11px}.mi-service small{font-size:9px}}
+@media(min-width:700px){main{max-width:920px}.home-view{gap:12px}.mi-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mi-hero{padding:18px 22px}.mi-card{padding:16px 18px}}
+@media(max-width:390px){.home-view{gap:7px}.mi-hero{padding:11px 12px}.mi-duo-card{min-height:70px;padding:8px}.mi-card{padding:9px 10px}.mi-service{min-height:72px;padding:7px 5px}.mi-verse{font-size:16px}}
