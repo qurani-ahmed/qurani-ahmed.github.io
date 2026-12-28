@@ -37,7 +37,7 @@ function showTab(tab){
  if(tab==="search"){$("toolsSection").hidden=false;$("searchResults").hidden=!!$("search").value; if(!$("search").value)$("surahSection").hidden=true}
  else $(ids[tab]||"homeSection").hidden=false;
  document.querySelectorAll(".bottom-nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- $("audioDock").hidden=tab!=="reader"||!audioFiles.length;
+ $("audioDock").hidden=!audioFiles.length;
 }
 function listSurahs(){
  $("surahList").innerHTML=surahs.map(s=>'<button class="surah" data-s="'+s.n+'"><span>'+s.name+'</span><b>'+s.n+'</b></button>').join("");
