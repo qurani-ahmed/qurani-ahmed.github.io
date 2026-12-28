@@ -4,7 +4,7 @@ const marksKey="qurani-bookmarks",lastKey="qurani-last",pageMarksKey="qurani-pag
 let surahs=[],pages=[],pageNo=1,fontSize=25,deferredInstall=null,audioFiles=[],audioIndex=0,tafsirResources=[];
 // Capture the install event immediately; load() fetches Quran data before init() runs.
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById("installBtn");if(b)b.hidden=false;});
-addEventListener("appinstalled",()=>{deferredInstall=null;const b=document.getElementById("installBtn");if(b){b.hidden=true;b.textContent="تم تثبيت التطبيق";}});
+addEventListener("appinstalled",()=>{deferredInstall=null;const b=document.getElementById("installBtn");if(b){b.hidden=true;b.textContent="تم تثبيت التطبيق";}});\nfunction bindInstallButton(){\n const b=document.getElementById("installBtn");if(!b)return;\n b.onclick=async()=>{\n  if(!deferredInstall){alert("التثبيت المباشر غير متاح من المتصفح حالياً. افتح الموقع في Google Chrome وانتظر تحميله بالكامل. إذا لم تظهر نافذة التثبيت، فالمتصفح لم يوفّر خيار التثبيت بعد.");return;}\n  const promptEvent=deferredInstall;deferredInstall=null;\n  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")b.hidden=true;}\n  catch(e){deferredInstall=promptEvent;alert("تعذر فتح نافذة التثبيت. حاول مرة أخرى.");}\n };\n}\nbindInstallButton();
 const readJSON=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}};
 const marks=()=>readJSON(marksKey,[]);
 const pageMarks=()=>readJSON(pageMarksKey,[]);
@@ -192,7 +192,7 @@ function init(){
  $("reciterSelect").value=localStorage.getItem("qurani-reciter")||"7";
  document.querySelectorAll("[data-tab],.quick-card[data-tab]").forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;showTab(tab);if(tab==="juz")renderJuz();if(tab==="bookmarks")renderMarks();if(tab==="search")$("search").focus()});
  $("homeBtn").onclick=()=>showTab("home");
- $("installBtn").onclick=async()=>{\n  if(!deferredInstall){alert("التثبيت المباشر غير متاح من المتصفح حالياً. تأكد من فتح الموقع في Chrome وانتظر تحميل الصفحة بالكامل؛ إذا لم تظهر نافذة التثبيت، فالمتصفح لم يوفّر خيار التثبيت بعد.");return;}\n  const promptEvent=deferredInstall;deferredInstall=null;\n  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")$("installBtn").hidden=true;}\n  catch(e){deferredInstall=promptEvent;alert("تعذر فتح نافذة التثبيت. حاول مرة أخرى.");}\n };
+
  const area=$("pageContent");
  let swipeStart=null;
  area.addEventListener("pointerdown",e=>{
