@@ -190,7 +190,7 @@ function init(){
  document.querySelectorAll("[data-tab],.quick-card[data-tab]").forEach(b=>b.onclick=()=>{const tab=b.dataset.tab;showTab(tab);if(tab==="juz")renderJuz();if(tab==="bookmarks")renderMarks();if(tab==="search")$("search").focus()});
  $("homeBtn").onclick=()=>showTab("home");
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false});
- $("installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
+ $("installBtn").onclick=async()=>{if(!deferredInstall){alert("لتثبيت التطبيق: افتح قائمة Chrome ⋮ ثم اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.");return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
  const area=$("pageContent");
  let swipeStart=null;
  area.addEventListener("pointerdown",e=>{
