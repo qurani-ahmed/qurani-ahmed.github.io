@@ -36,7 +36,7 @@ function shell(){
  <button class="fx-card" data-fx="adhkar"><span>۞</span><b>الأذكار</b><small>الصباح والمساء وبعد الصلاة</small></button>
  <button class="fx-card" data-fx="hadith"><span>ﷺ</span><b>الأحاديث</b><small>أحاديث مختارة مع التخريج</small></button>
  <button class="fx-card" data-fx="tasbeeh"><span>◉</span><b>المسبحة</b><small>عداد تسبيح يحفظ تقدمك</small></button>
- <button class="fx-card" data-fx="qibla"><span>⌖</span><b>اتجاه القبلة</b><small>تحديد الاتجاه من موقعك</small></button>
+ <button class="fx-card" data-fx="qibla"><span>⌖</span><b>اتجاه القبلة</b><small>تحديد الاتجاه من موقعك</small></button>\n <button class="fx-card" data-fx="radio"><span>📻</span><b>إذاعة القرآن الكريم</b><small>بث مباشر من القاهرة</small></button>
  <button class="fx-card" data-fx="calendar"><span>☾</span><b>التاريخ الهجري</b><small>التاريخ الهجري والميلادي</small></button>
  </div><div id="fx-panel" class="fx-panel"><div class="fx-empty">اختر إحدى الخدمات للبدء.</div></div>`;
  s.querySelectorAll("[data-fx]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.fx)));
@@ -52,6 +52,7 @@ function open(type){
  if(type==="hadith"){p.innerHTML='<h3>أحاديث نبوية مختارة</h3>'+hadith.map((h,i)=>`<article class="fx-quote"><b>حديث ${i+1}</b><p>${h[0]}</p><small>${h[1]}</small></article>`).join("")}
  if(type==="tasbeeh"){p.innerHTML=`<div class="fx-tasbeeh"><span class="eyebrow">المسبحة الإلكترونية</span><h3>سبّح واذكر الله</h3><div id="fx-count" class="fx-count">${state.count}</div><button id="fx-add" class="fx-count-btn">تسبيح</button><div class="fx-actions"><button id="fx-reset" class="soft">تصفير العداد</button><button id="fx-sub" class="soft">تراجع</button></div><small>يُحفظ العدد على هذا الجهاز.</small></div>`; $("fx-add").onclick=()=>setCount(state.count+1);$("fx-sub").onclick=()=>setCount(Math.max(0,state.count-1));$("fx-reset").onclick=()=>setCount(0);}
  if(type==="qibla"){p.innerHTML='<div class="fx-qibla"><h3>اتجاه القبلة</h3><p>اسمح بالوصول إلى موقعك لمعرفة اتجاه القبلة بالنسبة إلى الشمال.</p><button id="fx-qibla-start">تحديد موقعي والاتجاه</button><div id="fx-qibla-result" class="fx-empty">لم يتم تحديد الاتجاه بعد.</div><small>قد تحتاج إلى معايرة بوصلة الهاتف. يعمل تحديد الاتجاه على الأجهزة التي تدعم مستشعر البوصلة.</small></div>';$("fx-qibla-start").onclick=qibla;}
+ if(type==="radio"){p.innerHTML=`<div class="fx-radio"><span class="eyebrow">بث مباشر</span><h3>إذاعة القرآن الكريم من القاهرة</h3><p>استمع إلى البث الإذاعي المباشر أثناء استخدام قرآني.</p><div class="fx-radio-live"><i></i> بث إذاعي مباشر</div><audio id="fx-radio-audio" controls preload="none" playsinline></audio><div id="fx-radio-status" class="fx-qibla-status" aria-live="polite">اضغط تشغيل لبدء الاستماع.</div><button id="fx-radio-retry" class="soft">إعادة الاتصال</button><small>يحتاج التشغيل إلى اتصال بالإنترنت. قد يتوقف البث مؤقتًا إذا تغيّر رابط الإذاعة أو انقطع الاتصال.</small></div>`;initRadio();}
  if(type==="calendar"){const now=new Date();p.innerHTML=`<div class="fx-calendar"><h3>التاريخ اليوم</h3><div class="fx-date-card"><small>التاريخ الهجري</small><b>${new Intl.DateTimeFormat("ar-EG-u-ca-islamic",{dateStyle:"full"}).format(now)}</b></div><div class="fx-date-card"><small>التاريخ الميلادي</small><b>${new Intl.DateTimeFormat("ar-EG",{dateStyle:"full"}).format(now)}</b></div><small>قد يختلف التاريخ الهجري يومًا حسب اعتماد رؤية الهلال في بلدك.</small></div>`;}
 }
 function renderAdhkar(i){$("fx-adhkar-list").innerHTML=adhkar[i].items.map((x,n)=>`<article class="fx-quote"><p>${x[0]}</p><small>المصدر: ${x[1]}</small></article>`).join("")}
@@ -124,7 +125,47 @@ function renderQiblaNeedle(){
  if(degree)degree.textContent=`${qiblaBearing.toFixed(0)}°`;
 }
 
-function init(){
+
+let radioHls=null,radioScriptPromise=null;
+const RADIO_HLS="https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8";
+const RADIO_MP3="https://stream.zeno.fm/tv0x28xvyc9uv";
+function loadHlsLibrary(){
+ if(window.Hls)return Promise.resolve(true);
+ if(radioScriptPromise)return radioScriptPromise;
+ radioScriptPromise=new Promise(resolve=>{
+  const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+  s.onload=()=>resolve(!!window.Hls);s.onerror=()=>resolve(false);document.head.appendChild(s);
+ });
+ return radioScriptPromise;
+}
+async function initRadio(){
+ const audio=$("fx-radio-audio"),status=$("fx-radio-status"),retry=$("fx-radio-retry");
+ if(!audio||!status)return;
+ if(radioHls){radioHls.destroy();radioHls=null;}
+ audio.pause();audio.removeAttribute("src");audio.load();
+ status.textContent="جاهز للتشغيل. اضغط زر التشغيل.";
+ audio.onplaying=()=>status.textContent="يتم تشغيل إذاعة القرآن الكريم الآن.";
+ audio.onerror=()=>{if(status)status.textContent="تعذر الاتصال بالبث. جرّب إعادة الاتصال أو تحقق من الإنترنت.";};
+ const startFallback=()=>{
+  if(!audio.isConnected)return;
+  if(radioHls){radioHls.destroy();radioHls=null;}
+  audio.src=RADIO_MP3;audio.load();
+  status.textContent="جارٍ الاتصال بالبث الصوتي… اضغط تشغيل.";
+ };
+ const nativeHls=audio.canPlayType("application/vnd.apple.mpegurl");
+ if(nativeHls){audio.src=RADIO_HLS;audio.load();}
+ else{
+  const ok=await loadHlsLibrary();
+  if(!audio.isConnected)return;
+  if(ok&&window.Hls&&window.Hls.isSupported()){
+   radioHls=new window.Hls({enableWorker:true});
+   radioHls.loadSource(RADIO_HLS);radioHls.attachMedia(audio);
+   radioHls.on(window.Hls.Events.ERROR,(_,data)=>{if(data.fatal)startFallback();});
+  }else startFallback();
+ }
+ retry.onclick=()=>initRadio();
+}
+\nfunction init(){
  document.querySelectorAll('.bottom-nav [data-tab]').forEach(nav=>{
   if(nav.dataset.tab==="extras")nav.onclick=()=>show("extras");
   if(nav.dataset.tab==="adhkar")nav.onclick=()=>{show("adhkar");open("adhkar")};
