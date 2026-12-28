@@ -179,7 +179,7 @@ function sharePage(){const url=location.origin+location.pathname+"?page="+pageNo
 const prayerLocationKey="qurani-prayer-location";
 function renderPrayerTimes(timings,dateLabel,placeLabel){
  const ids={Fajr:"prayerFajr",Dhuhr:"prayerDhuhr",Asr:"prayerAsr",Maghrib:"prayerMaghrib",Isha:"prayerIsha"};
- Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el){const raw=String(timings[key]||"—").replace(/\\s*\\([^)]*\\)/g,"").trim();const match=raw.match(/^(\\d{1,2}):(\\d{2})/);if(match){let h=Number(match[1]);const suffix=h>=12?"م":"ص";h=h%12||12;el.textContent=h+":"+match[2]+" "+suffix}else el.textContent=raw}});
+ Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el){const raw=String(timings[key]||"—").replace(/\s*\([^)]*\)/g,"").trim();const match=raw.match(/^(\d{1,2}):(\d{2})/);if(match){let h=Number(match[1]);const suffix=h>=12?"م":"ص";h=h%12||12;el.textContent=h+":"+match[2]+" "+suffix}else el.textContent=raw}});
  $("prayerDate").textContent=dateLabel||"مواقيت اليوم";
  $("prayerLocationStatus").textContent=placeLabel||"تم تحديث المواقيت حسب موقعك";
 }
