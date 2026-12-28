@@ -74,14 +74,24 @@ self.addEventListener('notificationclick', function (e) {
 /* طلب من الصفحة: نزّل ملف صوت في الكاش للاستماع أوفلاين */
 self.addEventListener('message', function (e) {
   var d = e.data || {};
-  if (d.type === 'cache-audio' && d.url) {
-    e.waitUntil(caches.open(CACHE).then(function (c) {
-      return c.match(d.url).then(function (hit) {
-        if (hit) return null;
-        return c.add(d.url).catch(function () { return null; });
-      });
-    }));
-  }
+  if (d.type !== 'cache-audio' || typeof d.url !== 'string') return;
+
+  /* لا نسمح برسائل الصفحة بتخزين روابط عشوائية داخل كاش التطبيق. */
+  var audioUrl;
+  try { audioUrl = new URL(d.url, self.location.origin); } catch (err) { return; }
+  if (
+    audioUrl.protocol !== 'https:' ||
+    audioUrl.hostname !== 'cdn.mp3quran.net' ||
+    !/^\/audio\/[a-z0-9-]+\/r1\/\d{3}\.mp3$/i.test(audioUrl.pathname) ||
+    audioUrl.search || audioUrl.hash
+  ) return;
+
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.match(audioUrl.href).then(function (hit) {
+      if (hit) return null;
+      return c.add(audioUrl.href).catch(function () { return null; });
+    });
+  }));
 });
 
 self.addEventListener('fetch', function (e) {
