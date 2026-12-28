@@ -52,7 +52,7 @@ function open(type){
  if(type==="hadith"){p.innerHTML='<h3>أحاديث نبوية مختارة</h3>'+hadith.map((h,i)=>`<article class="fx-quote"><b>حديث ${i+1}</b><p>${h[0]}</p><small>${h[1]}</small></article>`).join("")}
  if(type==="tasbeeh"){p.innerHTML=`<div class="fx-tasbeeh"><span class="eyebrow">المسبحة الإلكترونية</span><h3>سبّح واذكر الله</h3><div id="fx-count" class="fx-count">${state.count}</div><button id="fx-add" class="fx-count-btn">تسبيح</button><div class="fx-actions"><button id="fx-reset" class="soft">تصفير العداد</button><button id="fx-sub" class="soft">تراجع</button></div><small>يُحفظ العدد على هذا الجهاز.</small></div>`; $("fx-add").onclick=()=>setCount(state.count+1);$("fx-sub").onclick=()=>setCount(Math.max(0,state.count-1));$("fx-reset").onclick=()=>setCount(0);}
  if(type==="qibla"){p.innerHTML='<div class="fx-qibla"><h3>اتجاه القبلة</h3><p>اسمح بالوصول إلى موقعك لمعرفة اتجاه القبلة بالنسبة إلى الشمال.</p><button id="fx-qibla-start">تحديد موقعي والاتجاه</button><div id="fx-qibla-result" class="fx-empty">لم يتم تحديد الاتجاه بعد.</div><small>قد تحتاج إلى معايرة بوصلة الهاتف. يعمل تحديد الاتجاه على الأجهزة التي تدعم مستشعر البوصلة.</small></div>';$("fx-qibla-start").onclick=qibla;}
- if(type==="radio"){p.innerHTML=`<div class="fx-radio"><span class="eyebrow">بث مباشر</span><h3>إذاعة القرآن الكريم من القاهرة</h3><p>استمع إلى البث الإذاعي المباشر أثناء استخدام قرآني.</p><div class="fx-radio-live"><i></i> بث إذاعي مباشر</div><audio id="fx-radio-audio" controls preload="none" playsinline></audio><div id="fx-radio-status" class="fx-qibla-status" aria-live="polite">اضغط تشغيل لبدء الاستماع.</div><button id="fx-radio-retry" class="soft">إعادة الاتصال</button><small>يحتاج التشغيل إلى اتصال بالإنترنت. قد يتوقف البث مؤقتًا إذا تغيّر رابط الإذاعة أو انقطع الاتصال.</small></div>`;initRadio();}
+ if(type==="radio"){p.innerHTML=`<div class="fx-radio"><span class="eyebrow">بث مباشر</span><h3>إذاعة القرآن الكريم من القاهرة</h3><p>استمع إلى البث الإذاعي المباشر أثناء استخدام قرآني.</p><div class="fx-radio-live"><i></i> بث إذاعي مباشر</div><p class="fx-radio-hint">مشغّل الإذاعة ظاهر أعلى الشاشة ويمكنك التنقل داخل التطبيق أثناء الاستماع.</p><div id="fx-radio-status" class="fx-qibla-status" aria-live="polite">اضغط تشغيل لبدء الاستماع.</div><button id="fx-radio-retry" class="soft">إعادة الاتصال</button><small>يحتاج التشغيل إلى اتصال بالإنترنت. قد يتوقف البث مؤقتًا إذا تغيّر رابط الإذاعة أو انقطع الاتصال.</small></div>`;initRadio();}
  if(type==="calendar"){const now=new Date();p.innerHTML=`<div class="fx-calendar"><h3>التاريخ اليوم</h3><div class="fx-date-card"><small>التاريخ الهجري</small><b>${new Intl.DateTimeFormat("ar-EG-u-ca-islamic",{dateStyle:"full"}).format(now)}</b></div><div class="fx-date-card"><small>التاريخ الميلادي</small><b>${new Intl.DateTimeFormat("ar-EG",{dateStyle:"full"}).format(now)}</b></div><small>قد يختلف التاريخ الهجري يومًا حسب اعتماد رؤية الهلال في بلدك.</small></div>`;}
 }
 function renderAdhkar(i){$("fx-adhkar-list").innerHTML=adhkar[i].items.map((x,n)=>`<article class="fx-quote"><p>${x[0]}</p><small>المصدر: ${x[1]}</small></article>`).join("")}
@@ -138,20 +138,21 @@ function loadHlsLibrary(){
  return radioScriptPromise;
 }
 async function initRadio(){
- const audio=$("fx-radio-audio"),status=$("fx-radio-status"),retry=$("fx-radio-retry");
- if(!audio||!status)return;
+ const audio=$("fx-radio-audio"),status=$("radioDockStatus"),dock=$("radioDock"),playBtn=$("radioDockPlay");
+ const panelStatus=$("fx-radio-status");
+ if(!audio||!status||!dock)return;
+ dock.hidden=false;
  if(radioHls){radioHls.destroy();radioHls=null;}
  audio.pause();audio.removeAttribute("src");audio.load();
- audio.src=RADIO_STREAM;
- audio.load();
- status.textContent="جارٍ الاتصال بإذاعة القرآن الكريم من القاهرة…";
- audio.onplaying=()=>status.textContent="إذاعة القرآن الكريم من القاهرة تعمل الآن.";
- audio.onerror=()=>{if(status)status.textContent="تعذر الاتصال بالبث. تحقق من الإنترنت ثم أعد المحاولة.";};
- const play=()=>audio.play().then(()=>{status.textContent="إذاعة القرآن الكريم من القاهرة تعمل الآن.";}).catch(()=>{
-  if(status)status.textContent="اضغط تشغيل لبدء الاستماع.";
- });
- retry.onclick=()=>initRadio();
- audio.addEventListener("canplay",play,{once:true});
+ audio.src=RADIO_STREAM;audio.load();
+ status.textContent="جارٍ الاتصال…";
+ if(panelStatus)panelStatus.textContent="استخدم المشغّل أعلى الشاشة للتحكم في الإذاعة.";
+ audio.onplaying=()=>{status.textContent="يعمل الآن";dock.classList.add("is-playing");if(playBtn)playBtn.textContent="Ⅱ";};
+ audio.onpause=()=>{status.textContent="متوقف";dock.classList.remove("is-playing");if(playBtn)playBtn.textContent="▶";};
+ audio.onerror=()=>{status.textContent="تعذر الاتصال";dock.classList.remove("is-playing");};
+ const start=()=>audio.play().catch(()=>{status.textContent="اضغط تشغيل";});
+ if(playBtn)playBtn.onclick=()=>audio.paused?start():audio.pause();
+ start();
 }
 
 function init(){
