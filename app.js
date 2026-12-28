@@ -164,10 +164,26 @@ function init(){
  $("homeBtn").onclick=()=>showTab("home");
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false});
  $("installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true};
- let sx=0,sy=0,active=false;const area=$("pageContent");
- area.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;active=true});
- area.addEventListener("pointerup",e=>{if(!active)return;active=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx<0)openPage(pageNo+1);else openPage(pageNo-1)}});
- area.addEventListener("pointercancel",()=>active=false);
+ const area=$("pageContent");
+ let swipeStart=null;
+ area.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"||!e.isPrimary)return;
+  swipeStart={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()};
+  try{area.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ area.addEventListener("pointerup",e=>{
+  if(!swipeStart||e.pointerId!==swipeStart.id)return;
+  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+  const elapsed=Math.max(1,Date.now()-swipeStart.time);
+  swipeStart=null;
+  const distance=Math.abs(dx),speed=distance/elapsed;
+  if(distance>=42&&distance>Math.abs(dy)*1.15||distance>=26&&speed>0.45&&distance>Math.abs(dy)*1.2){
+   if(navigator.vibrate)navigator.vibrate(8);
+   if(dx<0)openPage(pageNo+1);else openPage(pageNo-1);
+  }
+ });
+ area.addEventListener("pointercancel",()=>{swipeStart=null});
+ area.addEventListener("lostpointercapture",()=>{swipeStart=null});
  if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 }
 load().then(()=>{listSurahs();renderJuz();renderMarks();init();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);$("continueTitle").textContent=NAMES[pages[saved-1].start.sura-1];$("continueMeta").textContent="صفحة "+saved+" من 604";showTab("home");if(requested)openPage(requested)}).catch(e=>{$("homeSection").innerHTML='<div class="error">'+esc(e.message)+'</div>'});
