@@ -30,3 +30,6 @@ main{width:min(620px,100%);margin:0 auto;padding:0 0 14px}.home-view{display:blo
 .mi-top .ahmed-brand{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}.mi-top .ahmed-wordmark{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:clamp(5px,1.5vw,12px);width:auto}.mi-top .ahmed-en,.mi-top .ahmed-ar{display:inline-block;white-space:nowrap;line-height:1.15}
 
 .mi-top .ahmed-wordmark{direction:ltr!important;flex-direction:row!important;gap:clamp(4px,1vw,9px)}.mi-top .ahmed-en{ text-transform:none; direction:ltr}.mi-top .ahmed-sep{display:inline-block;color:#f8b72b;font-family:Arial,sans-serif;font-size:clamp(20px,4.5vw,31px);font-weight:400;line-height:1}.mi-top .ahmed-ar{direction:rtl}
+
+/* Override the legacy brand grid rule on the bilingual wordmark */
+.mi-top .ahmed-brand>span.ahmed-wordmark{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;width:max-content;max-width:100%;white-space:nowrap;gap:clamp(4px,1vw,9px)}.mi-top .ahmed-brand{min-width:0;flex:1 1 auto}.mi-top .ahmed-en,.mi-top .ahmed-ar,.mi-top .ahmed-sep{flex:0 0 auto;white-space:nowrap}
