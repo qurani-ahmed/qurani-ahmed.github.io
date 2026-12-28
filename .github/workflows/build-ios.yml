@@ -1,0 +1,62 @@
+name: Build Qurani iOS Simulator App
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-ios.yml"
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "data/**"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Prepare web assets
+        run: |
+          mkdir -p www/data
+          cp index.html app.js styles.css manifest.webmanifest service-worker.js icon.png icon-192.svg privacy.html www/
+          cp -r data/. www/data/
+      - name: Prepare adhan notification sound
+        run: |
+          brew install ffmpeg
+          curl -fL "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg" -o /tmp/beautiful_adhan.ogg
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/beautiful_adhan.ogg -t 25 -vn -ac 1 -ar 44100 -c:a pcm_s16le www/adhan.wav
+      - name: Install Capacitor
+        run: npm install
+      - name: Add iOS platform
+        run: npx cap add ios
+      - name: Sync iOS app
+        run: npx cap sync ios
+      - name: Add notification sound to Xcode resources
+        run: |
+          mkdir -p ios/App/App
+          cp www/adhan.wav ios/App/App/adhan.wav
+          gem install xcodeproj
+          ruby - <<'RUBY'
+          require 'xcodeproj'
+          project = Xcodeproj::Project.open('ios/App/App.xcodeproj')
+          target = project.targets.find { |item| item.name == 'App' }
+          ref = project.main_group.find_file_by_path('App/adhan.wav') || project.main_group.new_file('App/adhan.wav')
+          target.resources_build_phase.add_file_reference(ref) unless target.resources_build_phase.files_references.include?(ref)
+          project.save
+          RUBY
+      - name: Build iOS simulator app
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qurani-iOS-Simulator-App
+          path: build/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
