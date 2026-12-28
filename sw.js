@@ -1,6 +1,6 @@
 /* أحمد - AHMED — Service Worker
    نسخة الكاش تتحرك مع كل تحديث للملفات */
-var CACHE = 'ahmed-v1.7.2';
+var CACHE = 'ahmed-v1.7.3';
 var CORE = [
   './',
   './index.html',
@@ -114,16 +114,22 @@ self.addEventListener('fetch', function (e) {
 
   e.respondWith(
     caches.open(CACHE).then(function (c) {
+      /* صفحات HTML: الشبكة أولًا حتى تظهر تحديثات الاسم فورًا */
+      if (req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0) {
+        return fetch(req, { cache: 'no-store' }).then(function (res) {
+          if (res && res.status === 200) c.put(req, res.clone());
+          return res;
+        }).catch(function () {
+          return c.match(req, { ignoreSearch: true }).then(function (hit) {
+            return hit || c.match('./index.html');
+          });
+        });
+      }
       return c.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
         return fetch(req).then(function (res) {
-          if (res && res.status === 200) {
-            var copy = res.clone();
-            c.put(req, copy);
-          }
+          if (res && res.status === 200) c.put(req, res.clone());
           return res;
-        }).catch(function () {
-          if (req.mode === 'navigate') return c.match('./index.html');
         });
       });
     })
