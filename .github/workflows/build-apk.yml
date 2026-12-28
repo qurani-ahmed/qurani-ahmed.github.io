@@ -32,12 +32,22 @@ jobs:
           mkdir -p www/data
           cp index.html app.js styles.css manifest.webmanifest service-worker.js icon.png icon-192.svg privacy.html www/
           cp -r data/. www/data/
+      - name: Prepare adhan notification sound
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          curl -fL "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg" -o /tmp/beautiful_adhan.ogg
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/beautiful_adhan.ogg -t 25 -vn -ac 1 -ar 44100 -c:a pcm_s16le www/adhan.wav
       - name: Install Capacitor
         run: npm install
       - name: Add Android platform
         run: npx cap add android
       - name: Sync web app
         run: npx cap sync android
+      - name: Add Android notification sound
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp www/adhan.wav android/app/src/main/res/raw/adhan.wav
       - name: Build debug APK
         run: |
           cd android
