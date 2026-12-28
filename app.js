@@ -179,7 +179,7 @@ function sharePage(){const url=location.origin+location.pathname+"?page="+pageNo
 const prayerLocationKey="qurani-prayer-location";
 function renderPrayerTimes(timings,dateLabel,placeLabel){
  const ids={Fajr:"prayerFajr",Dhuhr:"prayerDhuhr",Asr:"prayerAsr",Maghrib:"prayerMaghrib",Isha:"prayerIsha"};
- Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el){const raw=String(timings[key]||"—").replace(/\\s*\\([^)]*\\)/g,"").trim();const match=raw.match(/^(\\d{1,2}):(\\d{2})/);if(match){let h=Number(match[1]);const suffix=h>=12?"م":"ص";h=h%12||12;el.textContent=h+":"+match[2]+" "+suffix}else el.textContent=raw}});
+ Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el){const raw=String(timings[key]||"—").replace(/\s*\([^)]*\)/g,"").trim();const match=raw.match(/^(\d{1,2}):(\d{2})/);if(match){let h=Number(match[1]);const suffix=h>=12?"م":"ص";h=h%12||12;el.textContent=h+":"+match[2]+" "+suffix}else el.textContent=raw}});
  $("prayerDate").textContent=dateLabel||"مواقيت اليوم";
  $("prayerLocationStatus").textContent=placeLabel||"تم تحديث المواقيت حسب موقعك";
 }
@@ -225,7 +225,7 @@ const adhanPrayerNames={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Ma
 function adhanPlugin(){return window.Capacitor?.Plugins?.LocalNotifications||null}
 function getAdhanPrefs(){return readJSON(adhanPrefsKey,{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,enabled:true})}
 function setAdhanStatus(message){const el=$("adhanStatus");if(el)el.textContent=message}
-function adhanDateFromTime(day,time){const m=String(time||"").match(/^(\\d{1,2}):(\\d{2})/);if(!m)return null;const d=new Date(day);d.setHours(Number(m[1]),Number(m[2]),0,0);return d}
+function adhanDateFromTime(day,time){const m=String(time||"").match(/^(\d{1,2}):(\d{2})/);if(!m)return null;const d=new Date(day);d.setHours(Number(m[1]),Number(m[2]),0,0);return d}
 async function scheduleAdhanNotifications(requestPermission){
  const plugin=adhanPlugin();
  if(!plugin){setAdhanStatus("تم حفظ موقعك. لتشغيل الأذان تلقائيًا، استخدم نسخة التطبيق المثبتة واسمح بالإشعارات.");return false}
