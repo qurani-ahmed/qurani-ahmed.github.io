@@ -1,0 +1,78 @@
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const state={view:"home",count:Number(localStorage.getItem("qurani-tasbeeh")||0),adhkarIndex:0};
+const adhkar=[
+{group:"أذكار الصباح",items:[
+["أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.","مسلم"],
+["اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.","أبو داود والترمذي"],
+["رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.","أبو داود والترمذي"],
+["سبحان الله وبحمده.","مسلم — مائة مرة"]
+]},
+{group:"أذكار المساء",items:[
+["أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.","مسلم"],
+["اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.","أبو داود والترمذي"],
+["رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا.","أبو داود والترمذي"]
+]},
+{group:"أذكار بعد الصلاة",items:[
+["أستغفر الله، أستغفر الله، أستغفر الله. اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام.","مسلم"],
+["سبحان الله، والحمد لله، والله أكبر.","البخاري ومسلم — ثلاثًا وثلاثين"]
+]},
+{group:"أذكار متنوعة",items:[
+["لا حول ولا قوة إلا بالله.","البخاري ومسلم"],
+["اللهم صل وسلم على نبينا محمد.","ذكر عام"]
+]}
+];
+const hadith=[
+["إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى.","متفق عليه — صحيح البخاري وصحيح مسلم"],
+["من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت.","متفق عليه"],
+["لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه.","متفق عليه"],
+["من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة.","صحيح مسلم"]
+];
+function shell(){
+ const s=$("featuresSection");if(!s)return;
+ s.innerHTML=`<div class="fx-head"><span class="eyebrow">مساحتك الإيمانية</span><h2>المزيد من قرآني</h2><p>أدوات يومية للذكر والعبادة والتعلّم.</p></div>
+ <div class="fx-grid">
+ <button class="fx-card" data-fx="adhkar"><span>۞</span><b>الأذكار</b><small>الصباح والمساء وبعد الصلاة</small></button>
+ <button class="fx-card" data-fx="hadith"><span>ﷺ</span><b>الأحاديث</b><small>أحاديث مختارة مع التخريج</small></button>
+ <button class="fx-card" data-fx="tasbeeh"><span>◉</span><b>المسبحة</b><small>عداد تسبيح يحفظ تقدمك</small></button>
+ <button class="fx-card" data-fx="qibla"><span>⌖</span><b>اتجاه القبلة</b><small>تحديد الاتجاه من موقعك</small></button>
+ <button class="fx-card" data-fx="calendar"><span>☾</span><b>التاريخ الهجري</b><small>التاريخ الهجري والميلادي</small></button>
+ </div><div id="fx-panel" class="fx-panel"><div class="fx-empty">اختر إحدى الخدمات للبدء.</div></div>`;
+ s.querySelectorAll("[data-fx]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.fx)));
+}
+function show(){
+ ["homeSection","toolsSection","surahSection","juzSection","reader","searchResults","bookmarks","settingsSection"].forEach(id=>{if($(id))$(id).hidden=true});
+ $("featuresSection").hidden=false;
+ document.querySelectorAll(".bottom-nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="extras"));
+}
+function open(type){
+ state.view=type;const p=$("fx-panel");
+ if(type==="adhkar"){p.innerHTML=`<div class="fx-panel-head"><h3>الأذكار</h3><select id="fx-adhkar-group">${adhkar.map((x,i)=>`<option value="${i}">${x.group}</option>`).join("")}</select></div><div id="fx-adhkar-list"></div>`;const sel=$("fx-adhkar-group");sel.onchange=()=>renderAdhkar(+sel.value);renderAdhkar(0);}
+ if(type==="hadith"){p.innerHTML='<h3>أحاديث نبوية مختارة</h3>'+hadith.map((h,i)=>`<article class="fx-quote"><b>حديث ${i+1}</b><p>${h[0]}</p><small>${h[1]}</small></article>`).join("")}
+ if(type==="tasbeeh"){p.innerHTML=`<div class="fx-tasbeeh"><span class="eyebrow">المسبحة الإلكترونية</span><h3>سبّح واذكر الله</h3><div id="fx-count" class="fx-count">${state.count}</div><button id="fx-add" class="fx-count-btn">تسبيح</button><div class="fx-actions"><button id="fx-reset" class="soft">تصفير العداد</button><button id="fx-sub" class="soft">تراجع</button></div><small>يُحفظ العدد على هذا الجهاز.</small></div>`; $("fx-add").onclick=()=>setCount(state.count+1);$("fx-sub").onclick=()=>setCount(Math.max(0,state.count-1));$("fx-reset").onclick=()=>setCount(0);}
+ if(type==="qibla"){p.innerHTML='<div class="fx-qibla"><h3>اتجاه القبلة</h3><p>اسمح بالوصول إلى موقعك لمعرفة اتجاه القبلة بالنسبة إلى الشمال.</p><button id="fx-qibla-start">تحديد موقعي والاتجاه</button><div id="fx-qibla-result" class="fx-empty">لم يتم تحديد الاتجاه بعد.</div><small>قد تحتاج إلى معايرة بوصلة الهاتف. يعمل تحديد الاتجاه على الأجهزة التي تدعم مستشعر البوصلة.</small></div>';$("fx-qibla-start").onclick=qibla;}
+ if(type==="calendar"){const now=new Date();p.innerHTML=`<div class="fx-calendar"><h3>التاريخ اليوم</h3><div class="fx-date-card"><small>التاريخ الهجري</small><b>${new Intl.DateTimeFormat("ar-EG-u-ca-islamic",{dateStyle:"full"}).format(now)}</b></div><div class="fx-date-card"><small>التاريخ الميلادي</small><b>${new Intl.DateTimeFormat("ar-EG",{dateStyle:"full"}).format(now)}</b></div><small>قد يختلف التاريخ الهجري يومًا حسب اعتماد رؤية الهلال في بلدك.</small></div>`;}
+}
+function renderAdhkar(i){$("fx-adhkar-list").innerHTML=adhkar[i].items.map((x,n)=>`<article class="fx-quote"><p>${x[0]}</p><small>المصدر: ${x[1]}</small></article>`).join("")}
+function setCount(n){state.count=n;localStorage.setItem("qurani-tasbeeh",String(n));$("fx-count").textContent=n;if(n&&n%33===0&&navigator.vibrate)navigator.vibrate(30)}
+function qibla(){
+ const out=$("fx-qibla-result");if(!navigator.geolocation){out.textContent="المتصفح لا يدعم تحديد الموقع.";return}
+ out.textContent="جارٍ تحديد موقعك…";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  const a=Math.PI/180,phi1=lat*a,phi2=21.4225*a,dLon=(39.8262-lon)*a;
+  const y=Math.sin(dLon),x=Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(dLon);
+  const bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  out.innerHTML=`اتجاه القبلة من موقعك: <strong>${bearing.toFixed(1)}°</strong> من الشمال.<div class="fx-compass" style="--bearing:${bearing}deg"><span>شمال</span><b>🕋</b><small>جنوب</small></div>`;
+ },e=>{out.textContent=e.code===1?"لم تسمح بالوصول للموقع. فعّل إذن الموقع وحاول مجددًا.":"تعذر تحديد موقعك. حاول مرة أخرى."},{enableHighAccuracy:true,timeout:15000});
+}
+function init(){
+ const nav=document.querySelector('.bottom-nav [data-tab="extras"]');
+ if(nav)nav.onclick=show;
+ const old=window.showTab;
+ if(typeof old==="function")window.showTab=function(tab){$("featuresSection").hidden=true;return old(tab)};
+ shell();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
