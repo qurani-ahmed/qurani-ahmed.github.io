@@ -8,7 +8,8 @@
   "display": "standalone",
   "background_color": "#f7f7f4",
   "theme_color": "#55745b",
-  "description": "تطبيق عربي لقراءة القرآن الكريم والبحث وحفظ موضع القراءة.",
+  "description": "مصحف المدينة المنورة برواية حفص عن عاصم للقراءة والاستماع والبحث وحفظ موضع القراءة.",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon.svg",
