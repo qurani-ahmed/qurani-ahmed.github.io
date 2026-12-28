@@ -225,4 +225,5 @@ function init(){
  area.addEventListener("lostpointercapture",()=>{swipeStart=null});
  if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 }
-load().then(()=>{listSurahs();renderJuz();renderMarks();init();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);$("continueTitle").textContent=NAMES[pages[saved-1].start.sura-1];$("continueMeta").textContent="صفحة "+saved+" من 604";showTab("home");if(requested)openPage(requested)}).catch(e=>{$("homeSection").innerHTML='<div class="error">'+esc(e.message)+'</div>'});
+init();
+load().then(()=>{listSurahs();renderJuz();renderMarks();const requested=Number(new URLSearchParams(location.search).get("page"));const saved=requested>=1&&requested<=604?requested:Number(localStorage.getItem(lastKey)||1);$("continueTitle").textContent=NAMES[pages[saved-1].start.sura-1];$("continueMeta").textContent="صفحة "+saved+" من 604";showTab("home");if(requested)openPage(requested)}).catch(e=>{const status=$("pageDownloadStatus");if(status)status.textContent="تعذر تحميل بيانات المصحف. حدّث الصفحة وحاول مرة أخرى.";console.error(e)});
