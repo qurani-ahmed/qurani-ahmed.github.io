@@ -179,18 +179,18 @@ function sharePage(){const url=location.origin+location.pathname+"?page="+pageNo
 const prayerLocationKey="qurani-prayer-location";
 function renderPrayerTimes(timings,dateLabel,placeLabel){
  const ids={Fajr:"prayerFajr",Dhuhr:"prayerDhuhr",Asr:"prayerAsr",Maghrib:"prayerMaghrib",Isha:"prayerIsha"};
- Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el){const raw=String(timings[key]||"—").replace(/\s*\([^)]*\)/g,"").trim();const match=raw.match(/^(\d{1,2}):(\d{2})/);if(match){let h=Number(match[1]);const suffix=h>=12?"م":"ص";h=h%12||12;el.textContent=h+":"+match[2]+" "+suffix}else el.textContent=raw}});
+ Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el){const raw=String(timings[key]||"—").replace(/\\s*\\([^)]*\\)/g,"").trim();const match=raw.match(/^(\\d{1,2}):(\\d{2})/);if(match){let h=Number(match[1]);const suffix=h>=12?"م":"ص";h=h%12||12;el.textContent=h+":"+match[2]+" "+suffix}else el.textContent=raw}});
  $("prayerDate").textContent=dateLabel||"مواقيت اليوم";
  $("prayerLocationStatus").textContent=placeLabel||"تم تحديث المواقيت حسب موقعك";
 }
-async function loadPrayerTimes(lat,lon,placeLabel){
+async function loadPrayerTimes(lat,lon,placeLabel,requestAdhanPermission=false){
  const stamp=Math.floor(Date.now()/1000);
  const url="https://api.aladhan.com/v1/timings/"+stamp+"?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&method=5&school=0";
  const response=await fetch(url);if(!response.ok)throw Error("تعذر جلب المواقيت");
  const result=await response.json();if(result.code!==200||!result.data?.timings)throw Error("بيانات المواقيت غير متاحة");
  renderPrayerTimes(result.data.timings,result.data.date?.readable||"مواقيت اليوم",placeLabel);
  localStorage.setItem("qurani-prayer-cache",JSON.stringify({day:new Date().toDateString(),lat,lon,data:result.data.timings,date:result.data.date?.readable||"مواقيت اليوم"}));
- if(getAdhanPrefs().enabled)refreshAdhanNotifications();
+ try{await scheduleAdhanNotifications(requestAdhanPermission)}catch(e){console.warn("Automatic adhan scheduling failed",e);setAdhanStatus("تعذر تجهيز الأذان تلقائيًا. تحقق من اتصال الإنترنت وإذن الإشعارات.");}
 }
 function locateForPrayerTimes(){
  const status=$("prayerLocationStatus"),button=$("locateBtn");
@@ -199,7 +199,7 @@ function locateForPrayerTimes(){
  navigator.geolocation.getCurrentPosition(async position=>{
   const lat=position.coords.latitude,lon=position.coords.longitude;
   localStorage.setItem(prayerLocationKey,JSON.stringify({lat,lon}));
-  try{await loadPrayerTimes(lat,lon,"تم تحديد موقعك الجغرافي");}
+  try{await loadPrayerTimes(lat,lon,"تم تحديد موقعك الجغرافي",true);}
   catch(e){status.textContent="تم تحديد موقعك، لكن تعذر تحميل المواقيت. تحقق من الإنترنت."}
   finally{button.disabled=false}
  },error=>{
@@ -213,32 +213,32 @@ function restorePrayerTimes(){
  const cached=readJSON("qurani-prayer-cache",null);
  if(cached&&cached.day===new Date().toDateString()&&cached.lat===saved.lat&&cached.lon===saved.lon){
   renderPrayerTimes(cached.data,cached.date,"الموقع المحفوظ على جهازك");
+  refreshAdhanNotifications();
  }else{
   $("prayerLocationStatus").textContent="جارٍ تحديث المواقيت للموقع المحفوظ…";
-  loadPrayerTimes(saved.lat,saved.lon,"الموقع المحفوظ على جهازك").catch(()=>{$("prayerLocationStatus").textContent="تعذر تحديث المواقيت. اضغط تحديد موقعي وحاول مجددًا."});
+  loadPrayerTimes(saved.lat,saved.lon,"الموقع المحفوظ على جهازك",false).catch(()=>{$("prayerLocationStatus").textContent="تعذر تحديث المواقيت. اضغط تحديد موقعي وحاول مجددًا."});
  }
 }
 
 const adhanPrefsKey="qurani-adhan-preferences";
 const adhanPrayerNames={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
 function adhanPlugin(){return window.Capacitor?.Plugins?.LocalNotifications||null}
-function getAdhanPrefs(){return readJSON(adhanPrefsKey,{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,enabled:false})}
+function getAdhanPrefs(){return readJSON(adhanPrefsKey,{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,enabled:true})}
 function setAdhanStatus(message){const el=$("adhanStatus");if(el)el.textContent=message}
-function readAdhanControls(){const prefs=getAdhanPrefs();Object.keys(adhanPrayerNames).forEach(k=>{const el=$("adhan"+k);if(el)prefs[k]=el.checked});return prefs}
-function writeAdhanControls(){const prefs=getAdhanPrefs();Object.keys(adhanPrayerNames).forEach(k=>{const el=$("adhan"+k);if(el)el.checked=prefs[k]!==false})}
 function adhanDateFromTime(day,time){const m=String(time||"").match(/^(\\d{1,2}):(\\d{2})/);if(!m)return null;const d=new Date(day);d.setHours(Number(m[1]),Number(m[2]),0,0);return d}
 async function scheduleAdhanNotifications(requestPermission){
  const plugin=adhanPlugin();
- if(!plugin){setAdhanStatus("تنبيهات الأذان تتطلب تثبيت نسخة التطبيق على Android أو iPhone؛ نسخة المتصفح لا تدعم هذه الميزة حاليًا.");return false}
- const prefs=readAdhanControls();prefs.enabled=true;localStorage.setItem(adhanPrefsKey,JSON.stringify(prefs));
+ if(!plugin){setAdhanStatus("تم حفظ موقعك. لتشغيل الأذان تلقائيًا، استخدم نسخة التطبيق المثبتة واسمح بالإشعارات.");return false}
+ const prefs={Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,enabled:true};
+ localStorage.setItem(adhanPrefsKey,JSON.stringify(prefs));
  let permission=await plugin.checkPermissions();
  if(permission.display!=="granted"&&requestPermission)permission=await plugin.requestPermissions();
- if(permission.display!=="granted"){prefs.enabled=false;localStorage.setItem(adhanPrefsKey,JSON.stringify(prefs));setAdhanStatus("لم يتم السماح بالإشعارات. فعّلها من إعدادات الجهاز ثم حاول مرة أخرى.");return false}
+ if(permission.display!=="granted"){setAdhanStatus("اسمح للتطبيق بالإشعارات من إعدادات الجهاز لتشغيل الأذان تلقائيًا.");return false}
  const pending=await plugin.getPending();
  const old=(pending.notifications||[]).filter(n=>n.id>=71000&&n.id<71100).map(n=>({id:n.id}));
  if(old.length)await plugin.cancel({notifications:old});
  const saved=readJSON(prayerLocationKey,null);
- if(!saved||!Number.isFinite(saved.lat)||!Number.isFinite(saved.lon)){setAdhanStatus("حدد موقعك أولًا لحساب مواقيت الأذان بدقة.");return false}
+ if(!saved||!Number.isFinite(saved.lat)||!Number.isFinite(saved.lon)){setAdhanStatus("حدد موقعك أولًا لحساب مواقيت الأذان.");return false}
  const notifications=[];
  for(let offset=0;offset<7;offset++){
   const day=new Date();day.setHours(12,0,0,0);day.setDate(day.getDate()+offset);
@@ -247,7 +247,6 @@ async function scheduleAdhanNotifications(requestPermission){
   const response=await fetch(url);if(!response.ok)throw Error("timings");
   const result=await response.json();if(result.code!==200||!result.data?.timings)throw Error("timings");
   Object.keys(adhanPrayerNames).forEach((key,index)=>{
-   if(!prefs[key])return;
    const at=adhanDateFromTime(day,result.data.timings[key]);
    if(!at||at.getTime()<=Date.now())return;
    notifications.push({id:71000+offset*10+index,title:"حان الآن موعد صلاة "+adhanPrayerNames[key],body:"حيّ على الصلاة · تطبيق قُرآني",schedule:{at,allowWhileIdle:true},sound:"adhan.wav"});
@@ -255,18 +254,12 @@ async function scheduleAdhanNotifications(requestPermission){
  }
  if(!notifications.length){setAdhanStatus("لم يتم العثور على مواعيد قادمة للتنبيه.");return false}
  await plugin.schedule({notifications});
- setAdhanStatus("تم تفعيل "+notifications.length+" تنبيهًا للأيام السبعة القادمة. افتح التطبيق دوريًا لتحديث المواعيد.");
+ setAdhanStatus("تم تفعيل الأذان تلقائيًا للصلوات الخمس.");
  return true;
 }
 async function refreshAdhanNotifications(){
- const prefs=getAdhanPrefs();if(!prefs.enabled)return;
  const plugin=adhanPlugin();if(!plugin)return;
  try{const p=await plugin.checkPermissions();if(p.display==="granted")await scheduleAdhanNotifications(false)}catch(e){console.warn("Adhan schedule refresh failed",e)}
-}
-function initAdhanControls(){
- writeAdhanControls();
- Object.keys(adhanPrayerNames).forEach(k=>{const el=$("adhan"+k);if(el)el.addEventListener("change",()=>{const p=readAdhanControls();p.enabled=false;localStorage.setItem(adhanPrefsKey,JSON.stringify(p));setAdhanStatus("تم تغيير الاختيارات. اضغط تفعيل تنبيهات الأذان لتطبيقها.")})});
- const button=$("enableAdhanBtn");if(button)button.onclick=async()=>{button.disabled=true;setAdhanStatus("جارٍ طلب الإذن وتجهيز مواعيد الصلاة…");try{await scheduleAdhanNotifications(true)}catch(e){console.error(e);setAdhanStatus("تعذر تجهيز التنبيهات. تأكد من الإنترنت وحاول مرة أخرى.")}finally{button.disabled=false}};
 }
 
 function init(){
@@ -287,7 +280,7 @@ function init(){
  $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};
  $("audioDownload").onclick=()=>downloadCurrentChapter();
  $("downloadPagesBtn").onclick=()=>downloadAllPages();
- $("locateBtn").onclick=locateForPrayerTimes;initAdhanControls();restorePrayerTimes();refreshAdhanNotifications();
+ $("locateBtn").onclick=locateForPrayerTimes;restorePrayerTimes();
  $("reciterSelect").onchange=()=>{const key=audioFiles[audioIndex]?.key||pages[pageNo-1].start.sura+":"+pages[pageNo-1].start.aya;loadAudio(key).catch(()=>alert("تعذر تغيير القارئ حالياً."))};
  $("closeTafsir").onclick=()=>$("tafsirModal").hidden=true;$("tafsirModal").addEventListener("click",e=>{if(e.target===$("tafsirModal"))$("tafsirModal").hidden=true});
  $("fontUp").onclick=()=>setFont(2);$("fontDown").onclick=()=>setFont(-2);
