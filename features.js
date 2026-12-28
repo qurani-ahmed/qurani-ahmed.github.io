@@ -56,17 +56,51 @@ function open(type){
 }
 function renderAdhkar(i){$("fx-adhkar-list").innerHTML=adhkar[i].items.map((x,n)=>`<article class="fx-quote"><p>${x[0]}</p><small>المصدر: ${x[1]}</small></article>`).join("")}
 function setCount(n){state.count=n;localStorage.setItem("qurani-tasbeeh",String(n));$("fx-count").textContent=n;if(n&&n%33===0&&navigator.vibrate)navigator.vibrate(30)}
+let qiblaBearing=0,qiblaHeading=null,qiblaListener=null;
 function qibla(){
- const out=$("fx-qibla-result");if(!navigator.geolocation){out.textContent="المتصفح لا يدعم تحديد الموقع.";return}
- out.textContent="جارٍ تحديد موقعك…";
- navigator.geolocation.getCurrentPosition(pos=>{
+ const out=$("fx-qibla-result");
+ if(!navigator.geolocation){out.textContent="المتصفح لا يدعم تحديد الموقع.";return}
+ out.innerHTML="جارٍ تحديد موقعك…";
+ navigator.geolocation.getCurrentPosition(async pos=>{
   const lat=pos.coords.latitude,lon=pos.coords.longitude;
   const a=Math.PI/180,phi1=lat*a,phi2=21.4225*a,dLon=(39.8262-lon)*a;
   const y=Math.sin(dLon),x=Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(dLon);
-  const bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
-  out.innerHTML=`اتجاه القبلة من موقعك: <strong>${bearing.toFixed(1)}°</strong> من الشمال.<div class="fx-compass" style="--bearing:${bearing}deg"><span>شمال</span><b>🕋</b><small>جنوب</small></div>`;
- },e=>{out.textContent=e.code===1?"لم تسمح بالوصول للموقع. فعّل إذن الموقع وحاول مجددًا.":"تعذر تحديد موقعك. حاول مرة أخرى."},{enableHighAccuracy:true,timeout:15000});
+  qiblaBearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  out.innerHTML=`<div class="fx-compass-wrap"><div class="fx-compass-live" id="fx-compass-live"><div class="fx-compass-ticks"></div><span class="fx-north">ش</span><span class="fx-east">ق</span><span class="fx-south">ج</span><span class="fx-west">غ</span><div class="fx-qibla-needle" id="fx-qibla-needle"><i></i><b>⌖</b></div></div><strong class="fx-qibla-degree" id="fx-qibla-degree">${qiblaBearing.toFixed(0)}°</strong><p>اتجاه القبلة من موقعك</p><div class="fx-qibla-status" id="fx-qibla-status">اضغط تشغيل البوصلة وحرّك هاتفك</div><button id="fx-qibla-enable" type="button">تشغيل البوصلة</button></div>`;
+  $("fx-qibla-enable").onclick=enableQiblaSensor;
+  renderQiblaNeedle();
+ },e=>{out.textContent=e.code===1?"لم تسمح بالوصول للموقع. فعّل إذن الموقع وحاول مجددًا.":"تعذر تحديد موقعك. حاول مرة أخرى."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
+async function enableQiblaSensor(){
+ const status=$("fx-qibla-status");
+ try{
+  if(typeof DeviceOrientationEvent==="undefined"){status.textContent="مستشعر اتجاه الهاتف غير مدعوم في هذا المتصفح.";return}
+  if(typeof DeviceOrientationEvent.requestPermission==="function"){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=="granted"){status.textContent="لم يتم السماح باستخدام مستشعر الاتجاه.";return}
+  }
+  if(qiblaListener)window.removeEventListener("deviceorientation",qiblaListener,true);
+  qiblaListener=e=>{
+   let heading=null;
+   if(typeof e.webkitCompassHeading==="number")heading=e.webkitCompassHeading;
+   else if(e.absolute===true&&typeof e.alpha==="number")heading=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
+   if(heading===null||!Number.isFinite(heading))return;
+   qiblaHeading=heading;renderQiblaNeedle();
+  };
+  window.addEventListener("deviceorientation",qiblaListener,true);
+  status.textContent="حرّك الهاتف ببطء على شكل رقم 8 إذا احتاجت البوصلة معايرة.";
+ }catch(err){status.textContent="تعذر تشغيل البوصلة. تأكد من إذن مستشعر الحركة واستخدم اتصالًا آمنًا."}
+}
+function renderQiblaNeedle(){
+ const needle=$("fx-qibla-needle"),degree=$("fx-qibla-degree"),status=$("fx-qibla-status");
+ if(!needle)return;
+ if(qiblaHeading===null){needle.style.transform=`rotate(${qiblaBearing}deg)`;return}
+ const relative=(qiblaBearing-qiblaHeading+360)%360;
+ needle.style.transform=`rotate(${relative}deg)`;
+ if(degree)degree.textContent=`${qiblaBearing.toFixed(0)}°`;
+ if(status)status.textContent="البوصلة تعمل — وجّه السهم نحو القبلة";
+}
+
 function init(){
  document.querySelectorAll('.bottom-nav [data-tab]').forEach(nav=>{
   if(nav.dataset.tab==="extras")nav.onclick=()=>show("extras");
