@@ -35,6 +35,32 @@ function renderJuz(){
  $("juzList").innerHTML=starts.map((p,i)=>'<button class="juz-card" data-juz="'+p+'"><span class="juz-number">'+String(i+1).padStart(2,"0")+'</span><span><b>الجزء '+(i+1)+'</b><small>صفحة '+p+'</small></span><span>←</span></button>').join("");
  document.querySelectorAll("[data-juz]").forEach(b=>b.onclick=()=>openPage(+b.dataset.juz));
 }
+async function downloadAllPages(){
+ const button=$("downloadPagesBtn"),status=$("pageDownloadStatus");
+ if(!("caches"in window)){status.textContent="المتصفح لا يدعم حفظ الصفحات دون إنترنت.";return}
+ if(!confirm("سيتم تنزيل صور المصحف الـ604 صفحة على جهازك. قد تحتاج إلى مساحة تخزين كبيرة واتصال واي فاي. هل تريد المتابعة؟"))return;
+ button.disabled=true;
+ let saved=0,failed=0;
+ try{
+  if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();
+  const cache=await caches.open("qurani-pages-v1");
+  for(let n=1;n<=604;n++){
+   const url="https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/"+String(n).padStart(3,"0")+".jpg";
+   const request=new Request(url,{mode:"no-cors"});
+   if(await cache.match(request)){saved++}
+   else{
+    try{
+     const response=await fetch(request);
+     if(response.type!=="opaque"&&!response.ok)throw Error("download");
+     await cache.put(request,response.clone());saved++;
+    }catch(e){failed++}
+   }
+   status.textContent="تم حفظ "+saved+" من 604 صفحة"+(failed?" · تعذر حفظ "+failed:"")+" ("+n+"/604)";
+  }
+  status.textContent=failed===0?"اكتمل تنزيل صور المصحف الـ604 صفحة. يمكنك القراءة دون إنترنت.":"تم حفظ "+saved+" صفحة، وتعذر تنزيل "+failed+" صفحة. اضغط الزر مرة أخرى لاستكمال الناقص.";
+ }catch(e){status.textContent="توقف التنزيل. تم حفظ "+saved+" صفحة؛ يمكنك إعادة المحاولة لاستكمال الباقي."}
+ finally{button.disabled=false}
+}
 function openPage(n){
  pageNo=Math.max(1,Math.min(604,Number(n)||1));const p=pages[pageNo-1];
  showTab("reader");$("pageNumber").textContent="صفحة "+pageNo+" من 604";$("pageInput").value=pageNo;
@@ -153,6 +179,7 @@ function init(){
  $("quranAudio").addEventListener("ended",()=>{if(audioIndex<audioFiles.length-1){audioIndex++;playCurrentAudio()}else $("audioPlay").textContent="▶"});
  $("audioClose").onclick=()=>{$("quranAudio").pause();audioFiles=[];$("audioDock").hidden=true};
  $("audioDownload").onclick=()=>downloadCurrentChapter();
+ $("downloadPagesBtn").onclick=()=>downloadAllPages();
  $("reciterSelect").onchange=()=>{const key=audioFiles[audioIndex]?.key||pages[pageNo-1].start.sura+":"+pages[pageNo-1].start.aya;loadAudio(key).catch(()=>alert("تعذر تغيير القارئ حالياً."))};
  $("closeTafsir").onclick=()=>$("tafsirModal").hidden=true;$("tafsirModal").addEventListener("click",e=>{if(e.target===$("tafsirModal"))$("tafsirModal").hidden=true});
  $("fontUp").onclick=()=>setFont(2);$("fontDown").onclick=()=>setFont(-2);
