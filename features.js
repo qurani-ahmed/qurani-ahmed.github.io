@@ -127,7 +127,7 @@ function renderQiblaNeedle(){
 
 
 let radioHls=null,radioScriptPromise=null;
-const RADIO_HLS="https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8";
+const RADIO_STREAM="https://stream.radiojar.com/8s5u5tpdtwzuv";
 function loadHlsLibrary(){
  if(window.Hls)return Promise.resolve(true);
  if(radioScriptPromise)return radioScriptPromise;
@@ -142,29 +142,16 @@ async function initRadio(){
  if(!audio||!status)return;
  if(radioHls){radioHls.destroy();radioHls=null;}
  audio.pause();audio.removeAttribute("src");audio.load();
- status.textContent="جارٍ الاتصال بإذاعة القرآن الكريم الرسمية من القاهرة…";
+ audio.src=RADIO_STREAM;
+ audio.load();
+ status.textContent="جارٍ الاتصال بإذاعة القرآن الكريم من القاهرة…";
  audio.onplaying=()=>status.textContent="إذاعة القرآن الكريم من القاهرة تعمل الآن.";
- audio.onerror=()=>{if(status)status.textContent="تعذر الاتصال بالبث الرسمي. تحقق من الإنترنت ثم أعد المحاولة.";};
+ audio.onerror=()=>{if(status)status.textContent="تعذر الاتصال بالبث. تحقق من الإنترنت ثم أعد المحاولة.";};
  const play=()=>audio.play().then(()=>{status.textContent="إذاعة القرآن الكريم من القاهرة تعمل الآن.";}).catch(()=>{
-  if(status)status.textContent="تم الاتصال بالبث الرسمي. اضغط تشغيل إذا لم يبدأ الصوت تلقائيًا.";
+  if(status)status.textContent="اضغط تشغيل لبدء الاستماع.";
  });
  retry.onclick=()=>initRadio();
- if(audio.canPlayType("application/vnd.apple.mpegurl")){
-  audio.src=RADIO_HLS;audio.load();play();return;
- }
- const ok=await loadHlsLibrary();
- if(!audio.isConnected)return;
- if(ok&&window.Hls&&window.Hls.isSupported()){
-  radioHls=new window.Hls({enableWorker:true});
-  radioHls.loadSource(RADIO_HLS);
-  radioHls.attachMedia(audio);
-  radioHls.on(window.Hls.Events.MANIFEST_PARSED,()=>play());
-  radioHls.on(window.Hls.Events.ERROR,(_,data)=>{
-   if(data.fatal&&status)status.textContent="تعذر تشغيل البث الرسمي على هذا المتصفح. جرّب إعادة الاتصال.";
-  });
- }else if(status){
-  status.textContent="متصفحك لا يدعم تشغيل البث المباشر هنا. جرّب Chrome مع اتصال بالإنترنت.";
- }
+ audio.addEventListener("canplay",play,{once:true});
 }
 
 function init(){
