@@ -240,3 +240,99 @@ body{padding-bottom:88px}
 
 /* Names of Allah cards, matching the supplied Mihrab reference */
 .fx-names-head{margin:4px 0 18px;text-align:right}.fx-names-head h3{margin:0 0 5px;color:#0b2b4b;font-size:22px}.fx-names-head p{margin:0 0 14px;color:#89939c;font-size:13px}.fx-names-head input{width:100%;min-height:58px;padding:12px 18px;border:0;border-radius:20px;background:#fff;color:#0b2b4b;font:inherit;box-shadow:0 5px 20px #10243b0b;text-align:right}.fx-names-list{display:grid;gap:14px}.fx-name-card{padding:22px 20px;border-radius:26px;background:#fff;box-shadow:0 7px 25px #10243b0a;text-align:right}.fx-name-card b{display:block;margin-bottom:12px;color:#0b2b4b;font-family:Amiri,serif;font-size:30px;font-weight:700}.fx-name-card p{margin:0;color:#263746;font-size:17px;line-height:1.8}
+
+
+/* Mobile-first layout tuning */
+@media (max-width:600px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body{font-size:14px;padding-bottom:116px}
+ main{width:100%;max-width:100%;padding-left:12px;padding-right:12px;margin:10px auto}
+ .mi-top{min-height:52px;padding:7px 12px;gap:8px}
+ .ahmed-wordmark{gap:5px}
+ .actions{gap:5px}
+ .actions .icon-btn{width:34px;height:34px;min-width:34px}
+ .install-btn{padding:7px 10px;font-size:11px}
+ .mi-hero{padding:17px 15px;border-radius:20px}
+ .mi-hero h1{font-size:clamp(20px,5.5vw,27px)}
+ .mi-hero p,.mi-next-label{font-size:11px}
+ .mi-count{min-width:90px}
+ .mi-count b{font-size:clamp(16px,4.5vw,22px)}
+ .mi-prayer-strip{gap:5px}
+ .mi-prayer{min-width:0;padding:9px 2px;border-radius:11px}
+ .mi-prayer span{font-size:10px}
+ .mi-prayer b{font-size:12px}
+ .mi-location-row{gap:7px;flex-wrap:wrap;font-size:11px}
+ .mi-location-row button{padding:8px 11px;font-size:11px}
+ .mi-duo{gap:8px}
+ .mi-duo-card{min-width:0;padding:12px 10px;border-radius:15px}
+ .mi-duo-card b{font-size:12px}
+ .mi-duo-card small{font-size:10px}
+ .mi-card{padding:13px;border-radius:17px;margin-top:11px}
+ .mi-section{gap:8px}
+ .mi-section h2{font-size:16px}
+ .mi-subtle,.mi-chip{font-size:10px}
+ .mi-reading-row{gap:8px;flex-wrap:wrap}
+ .mi-reading-row>div{min-width:0;flex:1}
+ .mi-reading-row b{font-size:13px}
+ .mi-reading-row small{font-size:10px}
+ .mi-reading-row button{padding:9px 11px;font-size:11px}
+ .mi-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .mi-service{min-width:0;min-height:92px;padding:11px 9px;border-radius:14px}
+ .mi-service>span{font-size:22px}
+ .mi-service b{font-size:12px;line-height:1.45}
+ .mi-service small{font-size:10px}
+ .mi-search-row{gap:6px}
+ .mi-search-row input{min-width:0;font-size:12px;padding:10px}
+ .mi-search-row button{padding:9px 12px;font-size:11px}
+ .mi-verse{padding:15px 8px;font-size:19px}
+ .mi-offline p{font-size:11px;line-height:1.7}
+ .fx-head{padding:10px 2px}
+ .fx-head h2{font-size:20px}
+ .fx-head p{font-size:11px}
+ .fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .fx-card{min-width:0;min-height:98px;padding:11px;border-radius:14px;gap:4px}
+ .fx-card>span{font-size:23px}
+ .fx-card b{font-size:12px;line-height:1.5}
+ .fx-card small{font-size:10px;line-height:1.5}
+ .fx-panel{padding:12px;margin-top:10px;border-radius:15px;min-width:0}
+ .fx-panel h3{font-size:17px}
+ .fx-quote{padding:11px 2px}
+ .fx-quote p{font-size:16px;line-height:2}
+ .fx-names-head h3{font-size:19px}
+ .fx-names-head input{min-height:46px;border-radius:14px;padding:10px 13px;font-size:13px}
+ .fx-names-list{gap:9px}
+ .fx-name-card{padding:15px 14px;border-radius:17px}
+ .fx-name-card b{font-size:24px;margin-bottom:7px}
+ .fx-name-card p{font-size:14px;line-height:1.7}
+ .fx-count{font-size:42px}
+ .fx-count-btn{width:min(42vw,145px);height:min(42vw,145px);font-size:20px}
+ .fx-compass-live{width:min(68vw,270px);height:min(68vw,270px)}
+ .fx-qibla-degree{font-size:32px}
+ .fx-date-card{padding:12px;margin:8px 0}
+ .fx-date-card b{font-size:15px;line-height:1.7}
+ .radio-dock,.audio-dock{left:3%;right:3%;bottom:96px;min-height:56px;padding:7px 9px;gap:6px;border-radius:15px}
+ .radio-dock>button{flex:0 0 40px;width:40px;height:40px;min-height:40px;border-radius:12px;font-size:17px}
+ .radio-dock-info b,.audio-dock .audio-info b{font-size:12px}
+ .radio-dock-info small,.audio-dock .audio-info small{font-size:10px}
+ .radio-equalizer{height:22px;gap:3px}
+ .radio-equalizer i{width:4px;height:11px}
+ .radio-equalizer i:nth-child(2){height:18px}
+ .audio-dock .audio-control{min-width:25px;min-height:28px;padding:3px 5px;font-size:11px}
+ .audio-dock select{max-width:58px;padding:4px;font-size:9px}
+ .bottom-nav.mi-nav{left:3%;right:3%;bottom:5px;min-height:61px;padding:3px 5px calc(3px + env(safe-area-inset-bottom));border-radius:16px}
+ .mi-nav button{min-height:48px;gap:1px}
+ .mi-nav button span{min-width:25px;height:22px;font-size:19px}
+ .mi-nav button small{font-size:8px}
+ .mi-nav button.nav-center{flex-basis:45px;min-height:46px;margin-top:-9px;border-radius:13px}
+ .mi-nav button.nav-center span{font-size:21px}
+ body{padding-bottom:112px}
+ .mi-credit{padding:10px 0 4px}
+}
+@media(max-width:360px){
+ main{padding-left:9px;padding-right:9px}
+ .mi-service-grid,.fx-grid{gap:6px}
+ .mi-service{padding:9px 7px}
+ .mi-service b,.fx-card b{font-size:11px}
+ .mi-nav button small{font-size:7px}
+ .radio-dock,.audio-dock{bottom:91px}
+}
