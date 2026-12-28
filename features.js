@@ -158,6 +158,23 @@ async function initRadio(){
 }
 
 window.openQuraniFeature=function(type){show("extras");open(type);const section=$("featuresSection");if(section)section.scrollIntoView({behavior:"smooth",block:"start"});};
+document.addEventListener("click",function(event){
+ const service=event.target.closest("[data-open]");
+ if(service){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  window.openQuraniFeature(service.dataset.open);
+  return;
+ }
+ const nav=event.target.closest(".bottom-nav [data-tab]");
+ if(!nav)return;
+ if(nav.dataset.tab==="extras"){
+  event.preventDefault();event.stopImmediatePropagation();show("extras");
+ }else if(nav.dataset.tab==="adhkar"||nav.dataset.tab==="hadiths"){
+  event.preventDefault();event.stopImmediatePropagation();
+  show("extras");open(nav.dataset.tab==="adhkar"?"adhkar":"hadith");
+ }
+},true);
 function init(){
  document.querySelectorAll('.bottom-nav [data-tab]').forEach(nav=>{
   if(nav.dataset.tab==="extras")nav.onclick=()=>show("extras");
