@@ -43,3 +43,31 @@ main{width:min(620px,100%);margin:0 auto;padding:0 0 14px}.home-view{display:blo
 .mi-prayer.active{background:linear-gradient(150deg,#174675,#0b2138);box-shadow:0 7px 15px #0b21382b;padding:9px 4px;margin:-8px 0;color:#fff;transform:translateY(-2px)}
 .mi-prayer.active span,.mi-prayer.active b{color:#f8b72b}
 @media(max-width:390px){.salawat-strip{margin-inline:10px;padding:11px 12px;min-height:78px;border-radius:18px;gap:8px}.salawat-strip .salawat-action{min-width:70px;min-height:62px;border-radius:15px}.salawat-strip .salawat-calligraphy{font-size:18px;line-height:1.6}.mi-prayer.active{padding-inline:2px}}
+
+/* Match Mihrab salawat card proportions on phones */
+.salawat-strip{
+ box-sizing:border-box;
+ width:calc(100% - 40px);
+ max-width:640px;
+ min-height:112px;
+ margin:14px auto 0;
+ padding:14px 18px;
+ border-radius:28px;
+}
+.salawat-strip .salawat-action{
+ width:116px;
+ min-width:116px;
+ height:88px;
+ min-height:88px;
+ border-radius:22px;
+ font-size:clamp(18px,4vw,24px);
+}
+.salawat-strip .salawat-calligraphy{
+ font-size:clamp(21px,5vw,30px);
+ line-height:1.7;
+}
+@media(max-width:390px){
+ .salawat-strip{width:calc(100% - 28px);min-height:100px;margin-top:12px;padding:12px 14px;border-radius:24px}
+ .salawat-strip .salawat-action{width:88px;min-width:88px;height:76px;min-height:76px;border-radius:19px}
+ .salawat-strip .salawat-calligraphy{font-size:19px;line-height:1.65}
+}
