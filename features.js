@@ -56,20 +56,41 @@ function open(type){
 }
 function renderAdhkar(i){$("fx-adhkar-list").innerHTML=adhkar[i].items.map((x,n)=>`<article class="fx-quote"><p>${x[0]}</p><small>المصدر: ${x[1]}</small></article>`).join("")}
 function setCount(n){state.count=n;localStorage.setItem("qurani-tasbeeh",String(n));$("fx-count").textContent=n;if(n&&n%33===0&&navigator.vibrate)navigator.vibrate(30)}
-let qiblaBearing=0,qiblaHeading=null,qiblaListener=null;
+let qiblaBearing=0,qiblaHeading=null,qiblaListener=null,qiblaWatchId=null,qiblaLocation=null;
+function calculateQibla(lat,lon){
+ const a=Math.PI/180,phi1=lat*a,phi2=21.4225*a,dLon=(39.8262-lon)*a;
+ const y=Math.sin(dLon),x=Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(dLon);
+ return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
 function qibla(){
  const out=$("fx-qibla-result");
  if(!navigator.geolocation){out.textContent="المتصفح لا يدعم تحديد الموقع.";return}
- out.innerHTML="جارٍ تحديد موقعك…";
- navigator.geolocation.getCurrentPosition(async pos=>{
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  const a=Math.PI/180,phi1=lat*a,phi2=21.4225*a,dLon=(39.8262-lon)*a;
-  const y=Math.sin(dLon),x=Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(dLon);
-  qiblaBearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
-  out.innerHTML=`<div class="fx-compass-wrap"><div class="fx-compass-live" id="fx-compass-live"><div class="fx-compass-ticks"></div><span class="fx-north">ش</span><span class="fx-east">ق</span><span class="fx-south">ج</span><span class="fx-west">غ</span><div class="fx-qibla-needle" id="fx-qibla-needle"><i></i><b>⌖</b></div></div><strong class="fx-qibla-degree" id="fx-qibla-degree">${qiblaBearing.toFixed(0)}°</strong><p>اتجاه القبلة من موقعك</p><div class="fx-qibla-status" id="fx-qibla-status">اضغط تشغيل البوصلة وحرّك هاتفك</div><button id="fx-qibla-enable" type="button">تشغيل البوصلة</button></div>`;
+ if(qiblaWatchId!==null){navigator.geolocation.clearWatch(qiblaWatchId);qiblaWatchId=null}
+ qiblaLocation=null;qiblaHeading=null;
+ out.innerHTML="جارٍ تحديد موقعك وتشغيل متابعة الحركة…";
+ const render=()=>{
+  const statusText=qiblaLocation?"الموقع يتحدث تلقائيًا أثناء الحركة — اضغط تشغيل البوصلة لتفعيل اتجاه الهاتف.":"جارٍ تحديث موقعك…";
+  out.innerHTML=`<div class="fx-compass-wrap"><div class="fx-compass-live" id="fx-compass-live"><div class="fx-compass-ticks"></div><span class="fx-north">ش</span><span class="fx-east">ق</span><span class="fx-south">ج</span><span class="fx-west">غ</span><div class="fx-qibla-needle" id="fx-qibla-needle"><i></i><b>⌖</b></div></div><strong class="fx-qibla-degree" id="fx-qibla-degree">${qiblaBearing.toFixed(0)}°</strong><p>اتجاه القبلة من موقعك</p><div class="fx-qibla-status" id="fx-qibla-status">${statusText}</div><button id="fx-qibla-enable" type="button">تشغيل البوصلة</button><small id="fx-qibla-accuracy"></small></div>`;
   $("fx-qibla-enable").onclick=enableQiblaSensor;
   renderQiblaNeedle();
- },e=>{out.textContent=e.code===1?"لم تسمح بالوصول للموقع. فعّل إذن الموقع وحاول مجددًا.":"تعذر تحديد موقعك. حاول مرة أخرى."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ };
+ qiblaWatchId=navigator.geolocation.watchPosition(pos=>{
+  qiblaLocation={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  qiblaBearing=calculateQibla(qiblaLocation.lat,qiblaLocation.lon);
+  const accuracy=$("fx-qibla-accuracy");
+  if(accuracy)accuracy.textContent="دقة تحديد الموقع التقريبية: "+Math.round(pos.coords.accuracy)+" متر";
+  const degree=$("fx-qibla-degree");
+  if(degree)degree.textContent=qiblaBearing.toFixed(0)+"°";
+  renderQiblaNeedle();
+  const status=$("fx-qibla-status");
+  if(status&&qiblaHeading!==null)status.textContent="الموقع واتجاه الهاتف يتم تحديثهما أثناء الحركة.";
+  else if(status)status.textContent="تم تحديد موقعك — الموقع يتحدث تلقائيًا أثناء الحركة. شغّل البوصلة لاتجاه الهاتف.";
+ },e=>{
+  const status=$("fx-qibla-status");
+  const msg=e.code===1?"لم تسمح بالوصول للموقع. فعّل إذن الموقع.":e.code===3?"انتهت مهلة تحديد الموقع؛ تأكد من تشغيل GPS.":"تعذر تحديد الموقع. تأكد من تشغيل GPS والإنترنت.";
+  if(status)status.textContent=msg;else out.textContent=msg;
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+ render();
 }
 async function enableQiblaSensor(){
  const status=$("fx-qibla-status");
@@ -86,31 +107,29 @@ async function enableQiblaSensor(){
   let gotReading=false;
   qiblaListener=e=>{
    let heading=null;
-   if(typeof e.webkitCompassHeading==="number"){
+   if(typeof e.webkitCompassHeading==="number"&&Number.isFinite(e.webkitCompassHeading)){
     heading=e.webkitCompassHeading;
    }else if(typeof e.alpha==="number"&&Number.isFinite(e.alpha)){
     const angle=(screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);
     heading=(360-e.alpha+angle+360)%360;
    }
-   if(heading===null||!Number.isFinite(heading))return;
+   if(heading===null)return;
    qiblaHeading=heading;gotReading=true;renderQiblaNeedle();
-   if(status)status.textContent=e.absolute===true||e.type==="deviceorientationabsolute"?"البوصلة تعمل — وجّه السهم نحو القبلة":"الاتجاه يتحرك من مستشعر الهاتف وقد يحتاج إلى معايرة.";
+   if(status)status.textContent="مستشعر الهاتف يقرأ الاتجاه — حرّك الهاتف لتوجيه السهم.";
   };
   window.addEventListener("deviceorientationabsolute",qiblaListener,true);
   window.addEventListener("deviceorientation",qiblaListener,true);
-  status.textContent="بانتظار مستشعر الهاتف… حرّك الجهاز ببطء.";
-  setTimeout(()=>{if(!gotReading&&status&&status.isConnected)status.textContent="لم تصل قراءة من مستشعر الاتجاه. افتح الموقع في Chrome بدل متصفح فيسبوك، وتأكد من تفعيل إذن الحركة والبوصلة.";},3500);
- }catch(err){status.textContent="تعذر تشغيل البوصلة. افتح الموقع في Chrome واسمح بإذن مستشعر الحركة."}
+  status.textContent="بانتظار قراءة مستشعر اتجاه الهاتف…";
+  setTimeout(()=>{if(!gotReading&&status&&status.isConnected)status.textContent="الموقع يعمل، لكن الهاتف لم يرسل قراءة بوصلة. افتح الصفحة في Chrome وفعّل إذن الحركة والبوصلة من إعدادات الهاتف.";},4000);
+ }catch(err){if(status)status.textContent="تعذر تشغيل مستشعر الاتجاه. افتح الموقع في Chrome واسمح بإذن الحركة."}
 }
-
 function renderQiblaNeedle(){
- const needle=$("fx-qibla-needle"),degree=$("fx-qibla-degree"),status=$("fx-qibla-status");
+ const needle=$("fx-qibla-needle"),degree=$("fx-qibla-degree");
  if(!needle)return;
  if(qiblaHeading===null){needle.style.transform=`rotate(${qiblaBearing}deg)`;return}
  const relative=(qiblaBearing-qiblaHeading+360)%360;
  needle.style.transform=`rotate(${relative}deg)`;
  if(degree)degree.textContent=`${qiblaBearing.toFixed(0)}°`;
- if(status)status.textContent="البوصلة تعمل — وجّه السهم نحو القبلة";
 }
 
 function init(){
