@@ -167,7 +167,8 @@ async function initRadio(){
  }
  retry.onclick=()=>initRadio();
 }
-\nfunction init(){
+
+function init(){
  document.querySelectorAll('.bottom-nav [data-tab]').forEach(nav=>{
   if(nav.dataset.tab==="extras")nav.onclick=()=>show("extras");
   if(nav.dataset.tab==="adhkar")nav.onclick=()=>{show("adhkar");open("adhkar")};
