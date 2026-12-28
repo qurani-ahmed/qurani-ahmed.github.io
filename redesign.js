@@ -12,6 +12,7 @@ function updateHero(){
  if(!next){next=entries[0]?{key:"Fajr",at:new Date(entries[0].at.getTime()+86400000)}:null}
  if(!next)return;
  const upcoming=entries.filter(x=>x.at<=now).pop();
+ document.querySelectorAll(".mi-prayer[data-prayer]").forEach(el=>el.classList.toggle("active",el.dataset.prayer===next.key));
  $("heroName").textContent=names[next.key];
  $("heroTime").textContent="موعد الصلاة · "+next.at.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit",hour12:true});
  $("heroCdNum").textContent=clock(next.at-now);
@@ -20,6 +21,7 @@ function updateHero(){
  $("todayCity").textContent=loc?"مواقيت الصلاة حسب موقعك":"مواقيت الصلاة · قرآني";
 }
 function init(){
+ const salawatBtn=$("salawatBtn");if(salawatBtn)salawatBtn.addEventListener("click",()=>{const done=salawatBtn.classList.toggle("is-done");salawatBtn.textContent=done?"تمت ✓":"صلّيت";salawatBtn.setAttribute("aria-pressed",done?"true":"false")});
  const gear=$("miSettingsBtn");if(gear)gear.onclick=()=>window.showTab("settings");
  const date=$("prayerDate");if(date&&!date.textContent.trim())date.textContent=new Intl.DateTimeFormat("ar-EG",{dateStyle:"full"}).format(new Date());
  updateHero();setInterval(updateHero,1000);
