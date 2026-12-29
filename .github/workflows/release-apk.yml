@@ -94,12 +94,12 @@ jobs:
               }
           """
           import re
-          pattern = r"(signingConfigs\\s*\\{)"
-          s, count = re.subn(pattern, r"\\1\\n" + signing, s, count=1)
+          pattern = r"(signingConfigs\s*\{)"
+          s, count = re.subn(pattern, r"\1\n" + signing, s, count=1)
           if count != 1:
               raise SystemExit("Could not find signingConfigs block in generated Gradle file")
-          release_pattern = r"(buildTypes\\s*\\{\\s*release\\s*\\{)"
-          s, count = re.subn(release_pattern, r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
+          release_pattern = r"(buildTypes\s*\{\s*release\s*\{)"
+          s, count = re.subn(release_pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
           if count != 1:
               raise SystemExit("Could not find release buildType block in generated Gradle file")
           p.write_text(s)
