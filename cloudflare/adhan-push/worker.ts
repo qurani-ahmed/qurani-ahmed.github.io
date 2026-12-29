@@ -42,7 +42,7 @@ export default {
       const stub=env.ADHAN_STATE.get(id);
       const result=await stub.fetch("https://state/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
         subscription:d,lat:Number(d.lat),lng:Number(d.lng),city:String(d.city||""),country:String(d.country||""),tz,
-        prayers:(Array.isArray(d.prayers)?d.prayers:[]).filter((x: string)=>x in PRAYERS),
+        prayers:(Array.isArray(d.prayers)?d.prayers:[]).map((x: string)=>({fajr:"Fajr",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"} as Record<string,PrayerKey>)[String(x).toLowerCase()]).filter(Boolean),
         method:Number.isFinite(Number(d.method))?Number(d.method):5
       })});
       return new Response(await result.text(),{status:result.status,headers:{"Content-Type":"application/json",...cors(origin)}});
@@ -66,7 +66,7 @@ export class AdhanState {
     if(url.pathname==="/subscribe" && req.method==="POST"){
       const d:any=await req.json();
       const all:SubRecord[]=await this.state.storage.get("subscriptions")||[];
-      const next=all.filter(x=>x.subscription.endpoint!==d.endpoint);
+      const next=all.filter(x=>x.subscription.endpoint!==d.subscription.endpoint);
       next.push({...d,sent:[]});
       await this.state.storage.put("subscriptions",next);
       await this.state.storage.setAlarm(Date.now()+1000);
