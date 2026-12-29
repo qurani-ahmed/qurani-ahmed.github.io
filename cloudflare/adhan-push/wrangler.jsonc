@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qurani-adhan-push",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "ADHAN_STATE", "class_name": "AdhanState" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AdhanState"] }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://qurani-ahmed.github.io"
+  }
+}
