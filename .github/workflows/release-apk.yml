@@ -85,21 +85,21 @@ jobs:
           from pathlib import Path
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          signing = '''
-              signingConfigs {
-                  release {
-                      storeFile file("release-key.jks")
-                      storePassword System.getenv("KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("KEY_ALIAS")
-                      keyPassword System.getenv("KEY_PASSWORD")
-                  }
+          signing = """
+              release {
+                  storeFile file("release-key.jks")
+                  storePassword System.getenv("KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("KEY_ALIAS")
+                  keyPassword System.getenv("KEY_PASSWORD")
               }
-          '''
-          if "signingConfigs {" not in s:
-              s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+          """
           import re
-          pattern = r"(buildTypes\s*\{\s*release\s*\{)"
-          s, count = re.subn(pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
+          pattern = r"(signingConfigs\\s*\\{)"
+          s, count = re.subn(pattern, r"\\1\\n" + signing, s, count=1)
+          if count != 1:
+              raise SystemExit("Could not find signingConfigs block in generated Gradle file")
+          release_pattern = r"(buildTypes\\s*\\{\\s*release\\s*\\{)"
+          s, count = re.subn(release_pattern, r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
           if count != 1:
               raise SystemExit("Could not find release buildType block in generated Gradle file")
           p.write_text(s)
