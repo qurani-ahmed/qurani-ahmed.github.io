@@ -94,14 +94,27 @@ jobs:
               }
           """
           import re
-          pattern = r"(signingConfigs\s*\{)"
-          s, count = re.subn(pattern, r"\1\n" + signing, s, count=1)
+          signing_block = """    signingConfigs {
+          release {
+              storeFile file("release-key.jks")
+              storePassword System.getenv("KEYSTORE_PASSWORD")
+              keyAlias System.getenv("KEY_ALIAS")
+              keyPassword System.getenv("KEY_PASSWORD")
+          }
+          }
+          """
+          if re.search(r"signingConfigs\\s*\\{", s):
+              s, count = re.subn(r"(signingConfigs\\s*\\{)", lambda m: m.group(1) + "\\n" + signing, s, count=1)
+              if count != 1:
+                  raise SystemExit("Could not configure existing signingConfigs block")
+          else:
+              s, count = re.subn(r"(?m)^\\s*buildTypes\\s*\\{", lambda m: signing_block + m.group(0), s, count=1)
+              if count != 1:
+                  raise SystemExit("Could not find buildTypes block to add signingConfigs")
+          release_pattern = r"(buildTypes\\s*\\{\\s*release\\s*\\{)"
+          s, count = re.subn(release_pattern, r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
           if count != 1:
-              raise SystemExit("Could not find signingConfigs block in generated Gradle file")
-          release_pattern = r"(buildTypes\s*\{\s*release\s*\{)"
-          s, count = re.subn(release_pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
-          if count != 1:
-              raise SystemExit("Could not find release buildType block in generated Gradle file")
+              raise SystemExit("Could not find release buildType block")
           p.write_text(s)
           PY
 
