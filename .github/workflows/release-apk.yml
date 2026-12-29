@@ -97,10 +97,11 @@ jobs:
           '''
           if "signingConfigs {" not in s:
               s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
-          marker = "        release {"
-          if marker not in s:
-              raise SystemExit("Could not find release buildType in generated Gradle file")
-          s = s.replace(marker, marker + "\n            signingConfig signingConfigs.release", 1)
+          import re
+          pattern = r"(buildTypes\s*\{\s*release\s*\{)"
+          s, count = re.subn(pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
+          if count != 1:
+              raise SystemExit("Could not find release buildType block in generated Gradle file")
           p.write_text(s)
           PY
 
