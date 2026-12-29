@@ -1918,6 +1918,7 @@ var sheet=document.getElementById('sheet'),panel=document.getElementById('sheetP
 function closeSheet(){sheet.className='sheet';}
 function openSettings(){
  var h='<h4>الإعدادات <span>أحمد - AHMED · '+verAr()+'</span></h4>';
+ h+='<div class="opt" data-act="account"><span>الحساب وتسجيل الدخول</span><span class="v">Google ‹</span></div>';
  h+='<div class="opt" data-act="city"><span>المدينة</span><span class="v">'+city().n+' ‹</span></div>';
  h+='<div class="opt" data-act="method"><span>طريقة الحساب</span><span class="v">'+method().n+' ‹</span></div>';
  h+='<div class="opt" data-act="night"><span>الوضع الليلي (كحلي)</span><span class="sw'+(S.night?' on':'')+'"></span></div>';
@@ -1937,6 +1938,74 @@ function openSettings(){
  h+='<div style="margin-top:14px;text-align:center" class="tiny muted" id="verLine">أحمد - AHMED · '+verLineTxt()+'</div>';
  panel.innerHTML=h;sheet.className='sheet on';
 }
+
+/* ===== تسجيل الدخول الاختياري بحساب Google عبر Supabase ===== */
+var QURANI_SUPABASE_URL='https://avinqvimqbxmwofvnhme.supabase.co';
+var QURANI_SUPABASE_KEY='sb_publishable_-jF4W5g2PN59zKC9MveBcQ_VANAGdDG';
+var quraniSupabaseClient=null,quraniSupabaseLoading=null;
+function loadSupabaseClient(){
+ if(quraniSupabaseClient)return Promise.resolve(quraniSupabaseClient);
+ if(quraniSupabaseLoading)return quraniSupabaseLoading;
+ quraniSupabaseLoading=new Promise(function(resolve,reject){
+  function init(){
+   try{
+    if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase SDK unavailable');
+    quraniSupabaseClient=window.supabase.createClient(QURANI_SUPABASE_URL,QURANI_SUPABASE_KEY,{
+     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+    resolve(quraniSupabaseClient);
+   }catch(e){reject(e);}
+  }
+  if(window.supabase&&window.supabase.createClient){init();return;}
+  var sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js';
+  sc.onload=init;sc.onerror=function(){reject(new Error('تعذّر تحميل مكتبة تسجيل الدخول'));};
+  document.head.appendChild(sc);
+ }).catch(function(e){quraniSupabaseLoading=null;throw e;});
+ return quraniSupabaseLoading;
+}
+function openAccount(){
+ panel.innerHTML='<h4>الحساب <span>تسجيل دخول اختياري</span></h4><div class="card" style="margin:10px 0;padding:14px"><div id="qAccountStatus" class="tiny muted">جاري التحقق من الحساب…</div><button id="qGoogleSignIn" data-auth="google" style="display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--gold);color:var(--deep);font-weight:700">المتابعة باستخدام Google</button><button id="qSignOut" data-auth="out" style="display:none;width:100%;margin-top:8px;padding:10px;border-radius:12px;background:rgba(19,58,99,.08);font-weight:700">تسجيل الخروج</button></div><div class="tiny muted" style="line-height:1.9">تسجيل الدخول اختياري، ويمكنك استخدام القرآن وباقي وظائف التطبيق من غير حساب. عند تسجيل الدخول، تتم معالجة بيانات الحساب الأساسية بواسطة Google وSupabase وفق سياسة الخصوصية.</div>';
+ sheet.className='sheet on';
+ loadSupabaseClient().then(function(client){
+  return client.auth.getSession();
+ }).then(function(result){
+  var session=result.data&&result.data.session;
+  var st=document.getElementById('qAccountStatus'),login=document.getElementById('qGoogleSignIn'),out=document.getElementById('qSignOut');
+  if(!st)return;
+  if(session&&session.user){
+   st.textContent='تم تسجيل الدخول: '+(session.user.email||'حساب Google');
+   if(login)login.style.display='none';if(out)out.style.display='block';
+  }else{
+   st.textContent='لم يتم تسجيل الدخول. يمكنك المتابعة باستخدام Google أو استخدام التطبيق بدون حساب.';
+  }
+ }).catch(function(){
+  var st=document.getElementById('qAccountStatus');
+  if(st)st.textContent='تعذّر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.';
+ });
+}
+async function handleQuraniAuth(action){
+ var b=panel.querySelector('[data-auth="'+action+'"]');
+ if(b){b.disabled=true;b.textContent='جاري التنفيذ…';}
+ try{
+  var client=await loadSupabaseClient();
+  if(action==='google'){
+   var result=await client.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.origin+window.location.pathname}
+   });
+   if(result.error)throw result.error;
+  }else if(action==='out'){
+   var signed=await client.auth.signOut();
+   if(signed.error)throw signed.error;
+   openAccount();
+  }
+ }catch(e){
+  toast(action==='google'?'تعذّر بدء تسجيل الدخول. راجع إعدادات Google في Supabase.':'تعذّر تسجيل الخروج، حاول مرة أخرى.');
+  if(b){b.disabled=false;b.textContent=action==='google'?'المتابعة باستخدام Google':'تسجيل الخروج';}
+ }
+}
+
 function pushState(){return (S.push&&S.push.on)?'متصل':'مقفول';}
 function urlB64ToUint8Array(b64){
  var padding='='.repeat((4-b64.length%4)%4);
@@ -2156,6 +2225,8 @@ document.getElementById('scr-tasbeeh').addEventListener('click',function(e){
 });
 document.getElementById('tReset').onclick=function(){S.tasbeeh={d:S.tasbeeh.d,t:S.tasbeeh.t,c:0,r:0,tot:0};save();renderTasbeeh();};
 panel.addEventListener('click',function(e){
+ var auth=e.target.closest('[data-auth]');
+ if(auth){handleQuraniAuth(auth.getAttribute('data-auth'));return;}
  var t=e.target.closest('[data-city]');
  if(t){pickCity(t.getAttribute('data-city'));closeSheet();return;}
  var m=e.target.closest('[data-m]');
@@ -2165,7 +2236,8 @@ panel.addEventListener('click',function(e){
  var a=e.target.closest('[data-act]');
  if(a){
   var act=a.getAttribute('data-act');
-  if(act==='city')openCities();
+  if(act==='account')openAccount();
+  else if(act==='city')openCities();
   else if(act==='method')openMethods();
   else if(act==='night'){S.night=!S.night;save();setNight();openSettings();}
   else if(act==='vib'){S.vib=!S.vib;save();openSettings();}
