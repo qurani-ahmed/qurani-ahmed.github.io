@@ -1,6 +1,9 @@
 name: Build and Publish Qurani Release APK
 
 on:
+  push:
+    paths:
+      - '.github/workflows/release-apk.yml'
   workflow_dispatch:
     inputs:
       tag_name:
@@ -141,7 +144,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag_name }}
-          name: ${{ inputs.release_name }}
+          tag_name: ${{ inputs.tag_name || 'v1.0.2' }}
+          name: ${{ inputs.release_name || 'Qurani Android Release' }}
           generate_release_notes: true
           files: Qurani.apk
