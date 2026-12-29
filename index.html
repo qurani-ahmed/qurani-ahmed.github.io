@@ -2236,7 +2236,8 @@ panel.addEventListener('click',function(e){
  var a=e.target.closest('[data-act]');
  if(a){
   var act=a.getAttribute('data-act');
-  if(act==='city')openCities();
+  if(act==='account')openAccount();
+  else if(act==='city')openCities();
   else if(act==='method')openMethods();
   else if(act==='night'){S.night=!S.night;save();setNight();openSettings();}
   else if(act==='vib'){S.vib=!S.vib;save();openSettings();}
